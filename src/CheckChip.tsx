@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { cloneElement, type ReactNode } from "react";
+import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { GLYPH } from "./icons";
 import { cls, join } from "./sx";
 import { color, radius, size, space, type } from "./tokens.stylex";
@@ -10,13 +10,14 @@ export type CheckChipProps = {
   title?: string;
   children: ReactNode;
   xstyle?: stylex.StyleXStyles;
+  tick?: ReactElement<{ className?: string }>;
 };
 
-export function CheckChip({ on, change, title, children, xstyle }: CheckChipProps) {
+export function CheckChip({ on, change, title, children, xstyle, tick = GLYPH.check }: CheckChipProps) {
   return (
     <label title={title} {...stylex.props(s.label, xstyle)}>
       <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} {...stylex.props(s.input, stylex.defaultMarker())} />
-      <span {...stylex.props(s.box, on && s.boxOn)}>{on && TICK}</span>
+      <span {...stylex.props(s.box, on && s.boxOn)}>{on && cloneElement(tick, { className: join(tick.props.className, cls(s.tick)) })}</span>
       {children}
     </label>
   );
@@ -61,5 +62,3 @@ const s = stylex.create({
   boxOn: { backgroundColor: color["--accent"], borderColor: color["--accent"] },
   tick: { flex: "none", width: 10, height: 10, color: color["--on-accent"] },
 });
-
-const TICK = cloneElement(GLYPH.check, { className: join(GLYPH.check.props.className, cls(s.tick)) });
