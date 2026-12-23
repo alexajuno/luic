@@ -3,13 +3,14 @@ import { cloneElement, type ButtonHTMLAttributes } from "react";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { color, motion } from "./tokens.stylex";
+import { sx } from "./sx";
 
-export type FoldToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "children"> & { open: boolean; label?: string };
+export type FoldToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "children"> & { open: boolean; label?: string; hook?: string };
 
-export function FoldToggle({ open, label = open ? "Collapse section" : "Expand section", ...rest }: FoldToggleProps) {
+export function FoldToggle({ open, hook, label = open ? "Collapse section" : "Expand section", ...rest }: FoldToggleProps) {
   return (
-    <button type="button" data-ui="fold-toggle" aria-label={label} aria-expanded={open} {...rest} {...stylex.props(floor.button, s.toggle)}>
-      {cloneElement(GLYPH.triangle, stylex.props(s.triangle, open && s.open))}
+    <button type="button" data-ui="fold-toggle" aria-label={label} aria-expanded={open} {...rest} {...sx(hook, floor.button, s.toggle, stylex.defaultMarker())}>
+      {cloneElement(GLYPH.triangle, stylex.props(s.triangle))}
     </button>
   );
 }
@@ -33,6 +34,9 @@ const s = stylex.create({
     backgroundColor: "transparent",
     color: { default: color["--group-toggle"], ":hover": color["--text-2"], [stylex.when.ancestor(":hover")]: color["--text-2"] },
   },
-  triangle: { transitionProperty: "transform", transitionDuration: motion["--duration-state"] },
-  open: { transform: "rotate(90deg)" },
+  triangle: {
+    transform: { default: "rotate(90deg)", [stylex.when.ancestor("[aria-expanded=\"false\"]")]: "none" },
+    transitionProperty: "transform",
+    transitionDuration: motion["--duration-state"],
+  },
 });

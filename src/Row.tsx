@@ -29,14 +29,14 @@ export function Row({ hook, focus, selected, context, inTree, nested, sub, card,
   return <Link data-ui="row" {...rest} {...sx(hook, ...look, stylex.defaultMarker(), xstyle)} />;
 }
 
-export type RowIconProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "style"> & { dim?: boolean; blank?: boolean; xstyle?: stylex.StyleXStyles };
+export type RowIconProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" | "style"> & { hook?: string; dim?: boolean; blank?: boolean; xstyle?: stylex.StyleXStyles };
 
-export function RowIcon({ dim, blank, xstyle, ...rest }: RowIconProps) {
-  return <span data-ui="row-icon" {...rest} {...stylex.props(r.icon, blank && r.blank, dim && r.dim, xstyle)} />;
+export function RowIcon({ hook, dim, blank, xstyle, ...rest }: RowIconProps) {
+  return <span data-ui="row-icon" {...rest} {...sx(hook, r.icon, blank && r.blank, dim && r.dim, xstyle)} />;
 }
 
-export function RowTitle({ xstyle, children }: { xstyle?: stylex.StyleXStyles; children: ReactNode }) {
-  return <span {...stylex.props(r.title, xstyle)}>{children}</span>;
+export function RowTitle({ hook, xstyle, children }: { hook?: string; xstyle?: stylex.StyleXStyles; children: ReactNode }) {
+  return <span data-ui="row-title" {...sx(hook, r.title, xstyle)}>{children}</span>;
 }
 
 export function RowDate({ dim, xstyle, children }: { dim?: boolean; xstyle?: stylex.StyleXStyles; children: ReactNode }) {
@@ -47,8 +47,8 @@ export function Spacer() {
   return <span {...stylex.props(r.spacer)} />;
 }
 
-export function TreeList({ nested, folded, children }: { nested?: boolean; folded?: boolean; children: ReactNode }) {
-  return <ul data-ui="tree-list" {...stylex.props(r.tree, nested && r.treeNested, folded && r.folded)}>{children}</ul>;
+export function TreeList({ nested, folded, hook, children }: { nested?: boolean; folded?: boolean; hook?: string; children: ReactNode }) {
+  return <ul data-ui="tree-list" {...sx(hook, r.tree, nested && r.treeNested, folded && r.folded)}>{children}</ul>;
 }
 
 export type GroupHeadProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & {
@@ -60,12 +60,14 @@ export type GroupHeadProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | 
   count: number;
   add?: () => void;
   addLabel?: string;
+  hook?: string;
+  toggleHook?: string;
 };
 
-export function GroupHead({ folded, toggle, toggleTip, icon, label, count, add, addLabel = "Add", ...rest }: GroupHeadProps) {
+export function GroupHead({ folded, toggle, toggleTip, icon, label, count, add, addLabel = "Add", hook, toggleHook, ...rest }: GroupHeadProps) {
   return (
-    <div data-ui="group-head" data-tip-raised="" {...rest} {...stylex.props(r.group)}>
-      <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} aria-expanded={!folded} onClick={toggle} {...stylex.props(floor.button, r.toggle)}>
+    <div data-ui="group-head" data-tip-raised="" {...rest} {...sx(hook, r.group)}>
+      <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} aria-expanded={!folded} onClick={toggle} {...sx(toggleHook, floor.button, r.toggle)}>
         {cloneElement(GLYPH.triangle, stylex.props(r.triangle, folded && r.triangleFolded))}
       </button>
       {icon}{label}<span {...stylex.props(r.count)}>{count}</span>

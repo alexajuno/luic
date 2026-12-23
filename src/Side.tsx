@@ -5,13 +5,13 @@ import { media } from "./media.stylex";
 import { sx } from "./sx";
 import { color, part, radius, space, type } from "./tokens.stylex";
 
-export function Side({ rail, children }: { rail?: boolean; children: ReactNode }) {
-  return <aside data-ui="side" {...stylex.props(s.side, rail && s.rail)}>{children}</aside>;
+export function Side({ rail, hook, children }: { rail?: boolean; hook?: string; children: ReactNode }) {
+  return <aside data-ui="side" {...sx(hook, s.side, rail && s.rail)}>{children}</aside>;
 }
 
-export function SideRail({ at, children }: { at: number; children: ReactNode }) {
+export function SideRail({ at, xstyle, children }: { at: number; xstyle?: stylex.StyleXStyles; children: ReactNode }) {
   return (
-    <nav data-ui="side-rail" {...stylex.props(s.links, at >= 0 && dyn.at(at))}>
+    <nav data-ui="side-rail" {...stylex.props(s.links, at >= 0 && dyn.at(at), xstyle)}>
       {at >= 0 && <SideBridge />}
       {children}
     </nav>
@@ -25,27 +25,29 @@ export type NavItemProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "classN
   here?: boolean;
   rail?: boolean;
   icon: Icon;
+  hook?: string;
+  iconXstyle?: stylex.StyleXStyles;
   xstyle?: stylex.StyleXStyles;
 };
 
-export function NavItem({ here, rail, icon, xstyle, children, ...rest }: NavItemProps) {
+export function NavItem({ here, rail, icon, hook, iconXstyle, xstyle, children, ...rest }: NavItemProps) {
   return (
-    <Link data-ui="nav-item" data-tip-side="right" aria-current={here ? "page" : undefined} {...rest} {...stylex.props(s.item, here && s.here, rail && s.itemRail, rail && here && s.hereRail, xstyle)}>
-      {cloneElement(icon, sx(icon.props.className, s.icon, rail && here && s.iconHere))}{children}
+    <Link data-ui="nav-item" data-tip-side="right" aria-current={here ? "page" : undefined} {...rest} {...sx(hook, s.item, here && s.here, rail && s.itemRail, rail && here && s.hereRail, xstyle)}>
+      {cloneElement(icon, sx(icon.props.className, s.icon, rail && here && s.iconHere, iconXstyle))}{children}
     </Link>
   );
 }
 
-export function NavCount({ children }: { children: ReactNode }) {
-  return <span {...stylex.props(s.count)}>{children}</span>;
+export function NavCount({ xstyle, children }: { xstyle?: stylex.StyleXStyles; children: ReactNode }) {
+  return <span {...stylex.props(s.count, xstyle)}>{children}</span>;
 }
 
 export function NavLabel({ children }: { children: ReactNode }) {
   return <div {...stylex.props(s.label)}>{children}</div>;
 }
 
-export function NavTitle({ children }: { children: ReactNode }) {
-  return <span data-tip-cut="" {...stylex.props(s.title)}>{children}</span>;
+export function NavTitle({ hook, children }: { hook?: string; children: ReactNode }) {
+  return <span data-tip-cut="" {...sx(hook, s.title)}>{children}</span>;
 }
 
 const REACH = 46, PAST = 1.5, TALL = 36, ROUND = 10, FLARE = 8;
@@ -95,19 +97,19 @@ const s = stylex.create({
     overflowY: "visible",
     scrollbarGutter: "auto",
   },
-  links: { position: "relative", display: "flex", flexDirection: "column", gap: space["--space-10"], flex: "none" },
+  links: { "--rail-gap": space["--space-10"], position: "relative", display: "flex", flexDirection: "column", gap: "var(--rail-gap)", flex: "none" },
   bridge: {
-    display: "block",
+    display: part["--rail-bridge"],
     position: "absolute",
     left: -6,
     top: -12,
     pointerEvents: "none",
-    translate: `0 calc(var(--rail-at) * (28px + ${space["--space-10"]}))`,
+    translate: "0 calc(var(--rail-at) * (28px + var(--rail-gap)))",
     transitionProperty: { default: "translate", [media.still]: "none" },
     transitionDuration: { default: "0.18s", [media.still]: "0s" },
     transitionTimingFunction: "ease",
   },
-  bridgeFill: { fill: color["--bg-panel"] },
+  bridgeFill: { fill: color["--bridge-fill"] },
   bridgeEdge: { fill: "none", stroke: color["--border-2"] },
   item: {
     position: "relative",

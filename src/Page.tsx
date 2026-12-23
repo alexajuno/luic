@@ -4,12 +4,13 @@ import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { Link } from "./link";
 import { color, part, size, space, type } from "./tokens.stylex";
+import { sx } from "./sx";
 
-export type BarProps = { crumb?: ReactNode; tools?: ReactNode; children?: ReactNode; xstyle?: stylex.StyleXStyles };
+export type BarProps = { crumb?: ReactNode; tools?: ReactNode; children?: ReactNode; hook?: string; xstyle?: stylex.StyleXStyles };
 
-export function Bar({ crumb, tools, children, xstyle }: BarProps) {
+export function Bar({ crumb, tools, children, hook, xstyle }: BarProps) {
   return (
-    <header data-ui="bar" {...stylex.props(s.bar, xstyle)}>
+    <header data-ui="bar" {...sx(hook, s.bar, xstyle)}>
       {crumb}
       {children}
       {tools && <span {...stylex.props(s.right)}>{tools}</span>}
@@ -39,14 +40,14 @@ export function BarMore({ title = "More", ...rest }: BarMoreProps) {
   return <button type="button" data-ui="bar-more" aria-label={title} title={title} {...rest} {...stylex.props(floor.button, s.more)}>{GLYPH.more}</button>;
 }
 
-export type ScrollProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & { xstyle?: stylex.StyleXStyles; ref?: Ref<HTMLDivElement> };
+export type ScrollProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & { hook?: string; xstyle?: stylex.StyleXStyles; ref?: Ref<HTMLDivElement> };
 
-export function Scroll({ xstyle, ...rest }: ScrollProps) {
-  return <div data-ui="scroll" {...rest} {...stylex.props(s.scroll, xstyle)} />;
+export function Scroll({ hook, xstyle, ...rest }: ScrollProps) {
+  return <div data-ui="scroll" {...rest} {...sx(hook, s.scroll, xstyle)} />;
 }
 
-export function Page({ board, xstyle, ...rest }: ScrollProps & { board?: boolean }) {
-  return <div data-ui="page" {...rest} {...stylex.props(s.page, board && s.board, xstyle)} />;
+export function Page({ board, hook, xstyle, ...rest }: ScrollProps & { board?: boolean }) {
+  return <div data-ui="page" {...rest} {...sx(hook, s.page, board && s.board, xstyle)} />;
 }
 
 const s = stylex.create({

@@ -28,6 +28,7 @@ export const color = stylex.defineVars({
   "--diff-add": "lch(14.102% 7.717 153.557)",
   "--diff-remove": "lch(13.958% 8.596 15.613)",
   "--bg-side-hover": "var(--bg-hover)",
+  "--bridge-fill": "var(--bg-panel)",
   "--rail-here": "transparent",
   "--rail-here-hover": "transparent",
   "--rail-here-icon": "var(--text-1)",
@@ -240,6 +241,7 @@ export const part = stylex.defineVars({
   "--round-radius": "50%",
   "--reply-radius": "calc(var(--control-lg) / 2)",
   "--ask-radius": "12px",
+  "--rail-bridge": "block",
   "--rail-here-radius": "var(--radius-field)",
   "--status-item-radius": "var(--radius-control)",
 });

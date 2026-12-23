@@ -3,7 +3,7 @@ import { cloneElement, type ButtonHTMLAttributes, type HTMLAttributes, type Reac
 import { period, periodLabel } from "./dates";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
-import { cls, join } from "./sx";
+import { cls, join, sx } from "./sx";
 import { color, part, radius, shadow, space, type } from "./tokens.stylex";
 
 export type Hue = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -29,14 +29,15 @@ export function Pill({ xstyle, children }: { xstyle?: stylex.StyleXStyles; child
 export type FieldChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "type"> & {
   icon?: ReactElement<{ className?: string }>;
   unset?: boolean;
+  hook?: string;
   look?: "plain" | "filled" | "quiet";
 };
 
-export function FieldChip({ icon, unset, look = "plain", children, ...rest }: FieldChipProps) {
+export function FieldChip({ icon, unset, hook, look = "plain", children, ...rest }: FieldChipProps) {
   return (
-    <button type="button" data-ui="field-chip" {...rest} {...stylex.props(floor.button, s.field, unset && s.unset, look === "filled" && s.filled, look === "quiet" && s.quiet)}>
+    <button type="button" data-ui="field-chip" {...rest} {...sx(hook, floor.button, s.field, unset && s.unset, look === "filled" && s.filled, look === "quiet" && s.quiet)}>
       {icon && <span {...stylex.props(s.fieldIcon)}>{icon.type === "svg" ? cloneElement(icon, { className: join(icon.props.className, cls(s.fieldGlyph)) }) : icon}</span>}
-      {children && <span {...stylex.props(s.labelText)}>{children}</span>}
+      {typeof children === "string" ? <span {...stylex.props(s.labelText)}>{children}</span> : children}
     </button>
   );
 }
@@ -160,12 +161,12 @@ const dots = stylex.create({
 });
 
 const hues = stylex.create({
-  0: { backgroundColor: color["--label-chip-bg-0"], color: { default: color["--label-chip-text-0"], ":hover": color["--label-chip-hover"] } },
-  1: { backgroundColor: color["--label-chip-bg-1"], color: { default: color["--label-chip-text-1"], ":hover": color["--label-chip-hover"] } },
-  2: { backgroundColor: color["--label-chip-bg-2"], color: { default: color["--label-chip-text-2"], ":hover": color["--label-chip-hover"] } },
-  3: { backgroundColor: color["--label-chip-bg-3"], color: { default: color["--label-chip-text-3"], ":hover": color["--label-chip-hover"] } },
-  4: { backgroundColor: color["--label-chip-bg-4"], color: { default: color["--label-chip-text-4"], ":hover": color["--label-chip-hover"] } },
-  5: { backgroundColor: color["--label-chip-bg-5"], color: { default: color["--label-chip-text-5"], ":hover": color["--label-chip-hover"] } },
-  6: { backgroundColor: color["--label-chip-bg-6"], color: { default: color["--label-chip-text-6"], ":hover": color["--label-chip-hover"] } },
-  7: { backgroundColor: color["--label-chip-bg-7"], color: { default: color["--label-chip-text-7"], ":hover": color["--label-chip-hover"] } },
+  0: { backgroundColor: color["--label-chip-bg-0"], color: { default: color["--label-chip-text-0"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-0"]})` } },
+  1: { backgroundColor: color["--label-chip-bg-1"], color: { default: color["--label-chip-text-1"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-1"]})` } },
+  2: { backgroundColor: color["--label-chip-bg-2"], color: { default: color["--label-chip-text-2"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-2"]})` } },
+  3: { backgroundColor: color["--label-chip-bg-3"], color: { default: color["--label-chip-text-3"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-3"]})` } },
+  4: { backgroundColor: color["--label-chip-bg-4"], color: { default: color["--label-chip-text-4"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-4"]})` } },
+  5: { backgroundColor: color["--label-chip-bg-5"], color: { default: color["--label-chip-text-5"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-5"]})` } },
+  6: { backgroundColor: color["--label-chip-bg-6"], color: { default: color["--label-chip-text-6"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-6"]})` } },
+  7: { backgroundColor: color["--label-chip-bg-7"], color: { default: color["--label-chip-text-7"], ":hover": `var(--label-chip-hover, ${color["--label-chip-text-7"]})` } },
 });
