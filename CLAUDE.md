@@ -14,7 +14,7 @@ Linear UI components: the parts of an app that looks and feels like Linear, in a
 
 - luic knows nothing of the app using it: no router, store or fetch. A part that navigates or opens something takes a link or a callback. `pnpm check` fails on an import of anything but React, StyleX and luic's own files.
 - A part belongs here when a second app could use it as it is. What only one app means, such as its own colours, stays in that app, as StyleX vars of its own that default to a token here.
-- Before drawing a form luic has none of, look at how Linear draws it, on linear.app or in its docs, and copy that. The charts, the table and the metric block are Linear's Insights and Dashboards, taken from the pictures in its docs (linear.app/docs/insights, linear.app/docs/dashboards), so their sizes are read off pictures, not measured.
+- Before drawing a form luic has none of, look at how Linear draws it, on linear.app or in its docs, and copy that. The charts, the table and the metric block are Linear's Insights and Dashboards, taken from the pictures in its docs (linear.app/docs/insights, linear.app/docs/dashboards), so their sizes are read off pictures, not measured. Linear draws no calendar with hours: `TimeGrid` is desk's own day view, laid out as Google Calendar's day and week are, drag to create included.
 - A colour is written out only in `src/tokens.stylex.ts` and `src/themes.css`.
 - A caller places a part with `xstyle` and never restyles it. A kind or size it lacks becomes a prop, shown in the gallery.
 - In `floor.ts`, or any style a part builds on, write padding as the shorthand. StyleX lets a longhand win over a shorthand whatever the order, so a base with `paddingInline` beats a part's own `padding: 0`.

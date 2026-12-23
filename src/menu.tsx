@@ -49,6 +49,7 @@ export interface MenuOptions {
   x?: number;
   y?: number;
   end?: boolean;
+  beside?: boolean;
   filter?: "keys" | "input";
   placeholder?: string;
   query?: string;
@@ -99,6 +100,11 @@ function place(box: HTMLElement, o: MenuOptions) {
     x = o.end ? r.right - w : r.left;
     y = r.bottom + 4;
     if (y + h > bottom - 8) y = Math.max(8, r.top - 4 - h);
+    const right = r.right + 8, left = r.left - 8 - w;
+    if (o.beside && (right + w <= innerWidth - 8 || left >= 8)) {
+      x = right + w <= innerWidth - 8 ? right : left;
+      y = Math.max(8, Math.min(r.top, bottom - 8 - h));
+    }
   } else if (y + h > bottom - 8) y = Math.max(8, bottom - 8 - h);
   box.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
   box.style.top = `${y}px`;

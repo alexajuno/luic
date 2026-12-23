@@ -67,6 +67,7 @@ export { Table, TableHead, TableRow, TableCell } from "./Table";
 export { type TextFieldProps, TextField } from "./TextField";
 export { Face, ThreadCard, CommentTools, CommentSettled, ResolveButton, MoreButton, CommentEdit, Comment, CommentWho, CommentWhen, ThreadFoot, commentText } from "./Thread";
 export { Thumb } from "./Thumb";
+export { type GridBlock, type GridLane, type GridColumn, type GridSpan, type TimeGridProps, clock, packed, TimeGrid } from "./TimeGrid";
 export { Title } from "./Title";
 export { type ToastAction, toast, hideToast, ToastHost, Toast } from "./toast";
 export { type ToggleButtonProps, ToggleButton } from "./ToggleButton";

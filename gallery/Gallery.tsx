@@ -5,6 +5,7 @@ import { media } from "../src/media.stylex";
 import { type Mode, pinned, pinTheme } from "../src/theme";
 import { color, space } from "../src/tokens.stylex";
 import { Buttons } from "./sections/Buttons";
+import { Calendar } from "./sections/Calendar";
 import { Chat } from "./sections/Chat";
 import { Data } from "./sections/Data";
 import { Fields } from "./sections/Fields";
@@ -35,6 +36,7 @@ export function Gallery() {
           <Lists />
           <Menus />
           <Data />
+          <Calendar />
           <Chat />
           <Pages />
           <Icons />
