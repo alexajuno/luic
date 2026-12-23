@@ -19,22 +19,31 @@ echo '#root { display: contents; }' > "$app/src/index.css"
 cat > "$app/src/main.tsx" <<'TSX'
 import * as stylex from "@stylexjs/stylex";
 import { createRoot } from "react-dom/client";
-import { Button, Card, GLYPH } from "luic";
+import { BarChart, Button, Card, GLYPH, Link, MenuHost, openMenu, ToastHost } from "luic";
+import { media } from "luic/media.stylex";
 import { color } from "luic/tokens.stylex";
 import { watchTheme } from "luic/theme";
 import "luic/luic.css";
 import "./index.css";
 
 watchTheme();
-const s = stylex.create({ mine: { outlineColor: color["--danger"] } });
-createRoot(document.getElementById("root")!).render(<Card title="App" xstyle={s.mine}><Button variant="primary" icon={GLYPH.plus}>Go</Button></Card>);
+const s = stylex.create({ mine: { outlineColor: color["--danger"], maxWidth: { default: 640, [media.phone]: 321 } }, bar: { backgroundColor: color["--accent"] } });
+createRoot(document.getElementById("root")!).render(
+  <Card title="App" xstyle={s.mine}>
+    <Button variant="primary" icon={GLYPH.plus} onClick={(e) => openMenu({ anchor: e.currentTarget, items: () => [{ label: "One" }] })}>Go</Button>
+    <Link href="/">Home</Link>
+    <BarChart label="Counts" series={[{ key: "a", name: "A", fill: s.bar }]} bars={[{ key: "x", label: "X", values: { a: 3 } }]} />
+    <MenuHost />
+    <ToastHost />
+  </Card>,
+);
 TSX
 cd "$app"
 pnpm install --silent
 pnpm exec tsc --noEmit -p .
 pnpm exec vite build --logLevel warn
 css=$(cat dist/assets/*.css | tr -d '[:space:]')
-for want in 'var(--btn-primary)' 'var(--bg-card)' 'outline-color:var(--danger)' '--bg-app:' 'InterVariable'; do
+for want in 'var(--btn-primary)' 'var(--bg-card)' 'outline-color:var(--danger)' '--bg-app:' 'max-width:321px' 'InterVariable'; do
   grep -qF -- "$want" <<<"$css" || { echo "the app's CSS has no $want"; exit 1; }
 done
 ! grep -rq 'Unexpected .stylex' dist/assets/*.js || { echo "StyleX was left to run in the browser"; exit 1; }

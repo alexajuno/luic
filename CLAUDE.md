@@ -1,21 +1,24 @@
 # luic
 
-Linear UI components, the user's name for it (23 Dec 2026): "maybe it's time to build a linear's component library. that would be a separate modules. helping us building apps with linear's feel faster". It was taken out of desk's `apps/web/src/ui`, where Linear's look was measured, and keeper is its first app.
+Linear UI components: the parts of an app that looks and feels like Linear, in a package of their own, so a new app starts from them. They came out of desk (github.com/alexajuno/desk, `apps/web/src/ui`), where Linear's look was measured. This repo is public: nothing of the user's own data goes into its code, gallery or commits.
 
 ## Layers
 
 1. **Tokens**, `src/tokens.stylex.ts`: every token once with its default, Linear's dark. Each is keyed by its CSS name, so StyleX keeps the name and `src/themes.css` can set it by theme. A role (`--text-2`) says what a colour is for; a component token (`--btn`) defaults to a role.
-2. **Small parts**: `Button`, `BareButton`, `IconButton`, `Segment`, `LabelChip`, `LabelDot`, `Pill`. They read only tokens.
-3. **Larger parts**: `Card`, `Bar`, `BarTitle`, `Scroll`, made of the ones above.
-4. **The gallery**, `gallery/`: each part in each state. Look there before adding one.
+2. **The base**: `floor.ts`, what every button and field starts from; `link.tsx`, `store.ts`, `keys.ts`, `dates.ts`, `sx.ts`; `icons.tsx`.
+3. **Parts**, one file each in `src/`, made of the ones below them.
+4. **What draws over the page**: `menu.tsx`, `confirm.tsx`, `DatePicker.tsx`, `toast.tsx`, `tooltip.ts`, `Viewer.tsx`. An app calls a function (`openMenu`, `toast`) and mounts its host once.
+5. **The gallery**, `gallery/sections/`: each part in each state. Look there before adding one.
 
 ## Rules
 
 - luic knows nothing of the app using it: no router, store or fetch. A part that navigates or opens something takes a link or a callback. `pnpm check` fails on an import of anything but React, StyleX and luic's own files.
-- A part or a token comes in when a second app needs it, not before. One app's own colours (desk's issue states, keeper's uses of an hour) stay in that app, as StyleX vars of its own that default to a token here.
+- A part belongs here when a second app could use it as it is. What only one app means, such as its own colours, stays in that app, as StyleX vars of its own that default to a token here.
+- Before drawing a form luic has none of, look at how Linear draws it, on linear.app or in its docs, and copy that. The charts, the table and the metric block are Linear's Insights and Dashboards, taken from the pictures in its docs (linear.app/docs/insights, linear.app/docs/dashboards), so their sizes are read off pictures, not measured.
 - A colour is written out only in `src/tokens.stylex.ts` and `src/themes.css`.
 - A caller places a part with `xstyle` and never restyles it. A kind or size it lacks becomes a prop, shown in the gallery.
-- Icons are drawn by us. desk holds some from Linear's own sprite; those stay out, since this package is meant for npm.
+- In `floor.ts`, or any style a part builds on, write padding as the shorthand. StyleX lets a longhand win over a shorthand whatever the order, so a base with `paddingInline` beats a part's own `padding: 0`.
+- Icons are drawn by us. None comes from Linear's sprite.
 - Token names are desk's, so that desk can move onto luic with its themes as they are. Don't rename one before it has.
 
 ## Checks
@@ -26,4 +29,4 @@ pnpm build            # the gallery, into out/gallery
 pnpm check:package    # packs luic, installs it in an empty app, type checks and builds that app
 ```
 
-It ships uncompiled: StyleX compiles it inside each app, so one stylesheet holds the app's styles and luic's, and nothing is there twice. `"private": true` in `package.json` stays until the user publishes it.
+It ships uncompiled: StyleX compiles it inside each app, so one stylesheet holds the app's styles and luic's. `"private": true` in `package.json` keeps it off npm until the user publishes it there.

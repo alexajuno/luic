@@ -1,0 +1,59 @@
+import * as stylex from "@stylexjs/stylex";
+import { Bar, BarCrumb, BarLink, BarMore, BarSep, BarTitle, Button, Card, GLYPH, IconButton, LabelChip, NavCount, NavItem, NavLabel, NavTitle, Page, Scroll, Side, SideRail } from "../../src";
+import { color, space } from "../../src/tokens.stylex";
+import { Section } from "../frame";
+
+export function Pages() {
+  return (
+    <>
+      <Section title="Card">
+        <div {...stylex.props(s.cards)}>
+          <Card title="With a title">A card holds one thing the page is about.</Card>
+          <Card>With no title.</Card>
+          <Card title="Flush" flush><div {...stylex.props(s.fill)}>Its content reaches the edges.</div></Card>
+        </div>
+      </Section>
+      <Section title="Page">
+        <div {...stylex.props(s.stack)}>
+          <Card flush>
+            <Bar crumb={<BarTitle>Title</BarTitle>} tools={<><IconButton label="Search" icon={GLYPH.search} /><Button size="sm">Action</Button></>}><LabelChip hue={2}>Open</LabelChip></Bar>
+          </Card>
+          <Card flush>
+            <Bar crumb={<><BarLink crumb href="#page">Issues</BarLink><BarSep /><BarCrumb>An issue's title</BarCrumb></>} tools={<BarMore title="Actions" />} />
+            <div {...stylex.props(s.short)}><Scroll><Page>A page's content, which scrolls under its bar.</Page></Scroll></div>
+          </Card>
+        </div>
+      </Section>
+      <Section title="Sidebar">
+        <div {...stylex.props(s.frame)}>
+          <Side>
+            <NavItem href="#sidebar" here icon={GLYPH.inbox}><NavTitle>Inbox</NavTitle></NavItem>
+            <NavItem href="#sidebar" icon={GLYPH.issues}><NavTitle>Issues</NavTitle></NavItem>
+            <NavLabel>Views</NavLabel>
+            <NavItem href="#sidebar" icon={GLYPH.files}><NavTitle>A view whose name is too long for the sidebar</NavTitle></NavItem>
+          </Side>
+        </div>
+        <div {...stylex.props(s.frame, s.rail)}>
+          <span {...stylex.props(s.panel)} />
+          <Side rail>
+            <SideRail at={1}>
+              <NavItem rail href="#sidebar" title="Inbox" aria-label="Inbox" icon={GLYPH.inbox}><NavCount>3</NavCount></NavItem>
+              <NavItem rail here href="#sidebar" title="Issues" aria-label="Issues" icon={GLYPH.issues} />
+              <NavItem rail href="#sidebar" title="Chats" aria-label="Chats" icon={GLYPH.chat} />
+            </SideRail>
+          </Side>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+const s = stylex.create({
+  cards: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: space["--space-12"], alignItems: "start" },
+  stack: { display: "flex", flexDirection: "column", gap: space["--space-12"] },
+  fill: { padding: space["--space-16"], backgroundColor: color["--bg-hover"] },
+  short: { display: "flex", height: 80 },
+  frame: { position: "relative", display: "inline-block", verticalAlign: "top", overflow: "hidden", width: 244, height: 180, marginRight: space["--space-24"], transform: "translateZ(0)", backgroundColor: color["--bg-app"] },
+  rail: { width: 120, "--side-w": "52px" },
+  panel: { position: "absolute", top: 8, right: 0, bottom: 8, left: 51, borderWidth: "0.5px", borderStyle: "solid", borderColor: color["--border-2"], borderRadius: 12, backgroundColor: color["--bg-panel"] },
+});
