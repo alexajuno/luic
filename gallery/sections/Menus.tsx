@@ -1,7 +1,7 @@
 import { type MouseEvent, useLayoutEffect, useRef } from "react";
 import {
-  Button, confirm, DatePick, datePicker, datePop, dayText, GLYPH, MenuBox, MenuFoot, MenuFootButton, type MenuItem, MenuItems, MenuList, openMenu, openViewer, StateIcon, tipSample, Toast,
-  toast, toggled,
+  Button, confirm, DatePick, datePicker, datePop, dayText, GLYPH, MenuBox, MenuFoot, MenuFootButton, type MenuItem, MenuItems, MenuList, openCommands, openMenu, openViewer, type Shortcut, StateIcon, tipOf, tipSample, Toast,
+  toast, toggled, useShortcuts,
 } from "../../src";
 import { Line, place, Section } from "../frame";
 
@@ -14,11 +14,12 @@ const ITEMS: MenuItem[] = [
   { group: 2, label: "Show empty groups", toggle: () => {} },
   { group: 3, label: "luic", sub: "with a second line, and a word found", subMarks: [[27, 31]] },
 ];
-const COMMANDS: MenuItem[] = [
-  { group: 0, heading: "Navigation", icon: GLYPH.inbox, label: "Go to inbox", keys: ["G", "I"], run: () => toast("Gone to the inbox") },
-  { group: 0, icon: GLYPH.sliders, label: "Open settings", keys: ["Ctrl", ","], run: () => toast("Opened the settings") },
-  { group: 1, heading: "Issues", icon: GLYPH.plus, label: "Create issue", keys: ["C"], run: () => toast("Issue created", { label: "Undo", kbd: "Ctrl Z", run: () => {} }) },
+const COMMANDS: Shortcut[] = [
+  { group: "Navigation", icon: GLYPH.inbox, name: "Go to inbox", keys: "G I", run: () => toast("Gone to the inbox") },
+  { group: "Navigation", icon: GLYPH.sliders, name: "Open settings", keys: "Ctrl ,", run: () => toast("Opened the settings") },
+  { group: "Issues", icon: GLYPH.plus, name: "Create issue", keys: "C", run: () => toast("Issue created", { label: "Undo", kbd: "Ctrl Z", run: () => {} }) },
 ];
+const SHOWN: MenuItem[] = COMMANDS.map(({ group, icon, name, keys, run }) => ({ group: Number(group === "Issues"), heading: group, icon, label: name, keys: keys.split(" "), run }));
 const STATES = ["Backlog", "Todo", "In Progress", "Done", "Canceled"];
 const found = (all: MenuItem[], query: string) => all.filter((item) => item.label.toLowerCase().includes(query.toLowerCase()));
 
@@ -29,12 +30,13 @@ const status = (e: MouseEvent<HTMLElement>) => {
 const drawing = (words: string, fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" rx="12" fill="${fill}"/><text x="320" y="210" fill="white" font-family="sans-serif" font-size="28" text-anchor="middle">${words}</text></svg>`)}`;
 
 export function Menus() {
+  useShortcuts([{ name: "Command menu", keys: "Ctrl K", run: () => openCommands(COMMANDS) }, ...COMMANDS]);
   return (
     <>
       <Section title="Menu">
         <Line name="open">
           <Button onClick={status}>Pick a status</Button>
-          <Button onClick={() => openMenu({ command: true, filter: "input", icon: GLYPH.search, placeholder: "Type a command or search…", foot: "Open", items: (query) => found(COMMANDS, query) })}>Command menu</Button>
+          <Button title={tipOf({ name: "Command menu", keys: "Ctrl K" })} onClick={() => openCommands(COMMANDS)}>Command menu</Button>
           <Button onClick={(e) => confirm({ anchor: e.currentTarget, text: "Delete this issue? It stays in the trash for 30 days.", label: "Delete", run: () => toast("Issue deleted") })}>Ask first</Button>
           <Button onClick={(e) => datePicker({ anchor: e.currentTarget, title: "Target date", current: null, set: (text) => toast(text ? `Set to ${text}` : "Date removed") })}>Pick a date</Button>
           <Button onClick={() => openViewer([{ src: drawing("The first picture", "steelblue"), alt: "The first picture" }, { src: drawing("The second", "seagreen"), alt: "The second" }])}>View pictures</Button>
@@ -44,7 +46,7 @@ export function Menus() {
           <MenuBox xstyle={place.still}><MenuList><MenuItems items={[]} at={0} /></MenuList></MenuBox>
         </Line>
         <Line name="command">
-          <MenuBox command xstyle={place.still}><MenuList><MenuItems items={COMMANDS} at={0} /></MenuList><MenuFoot><MenuFootButton>Open</MenuFootButton></MenuFoot></MenuBox>
+          <MenuBox command xstyle={place.still}><MenuList><MenuItems items={SHOWN} at={0} /></MenuList><MenuFoot><MenuFootButton>Open</MenuFootButton></MenuFoot></MenuBox>
         </Line>
       </Section>
       <Section title="Date picker">

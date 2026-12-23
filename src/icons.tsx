@@ -44,6 +44,7 @@ export const GLYPH = {
   openAll: glyph(<path d="M4 8h8M8 5.5V1.75M6 3.75l2-2 2 2M8 10.5v3.75M6 12.25l2 2 2-2" />),
   openDown: glyph(<path d="M4 3h8M8 5.5v7M5.5 10 8 12.5 10.5 10" />),
   openUp: glyph(<path d="M4 13h8M8 10.5v-7M5.5 6 8 3.5 10.5 6" />),
+  panel: glyph(<><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" /><path d="M10 3v10" /></>),
   parent: glyph(<path d="M4.5 2.5v6a2 2 0 0 0 2 2h6M10 8l2.5 2.5L10 13" />),
   pencil: glyph(<path d="M10.5 2.75l2.75 2.75L6 12.75H3.25V10zM9 4.25L11.75 7" />),
   pin: glyph(<path d="M9.75 2.25l4 4-1.6.55-2.65 2.65.45 3.05-1.1 1.1L2.4 7.15l1.1-1.1 3.05.45L9.2 3.85zM5.35 10.65 2.25 13.75" />),
@@ -60,6 +61,7 @@ export const GLYPH = {
   target: glyph(<><path d="M13.75 6.5V4.75a2 2 0 0 0-2-2h-7.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H6M2.5 6.25h11M5.5 1.5v2.25M10.5 1.5v2.25" /><circle cx="11.25" cy="11.5" r="2.75" /><path d="M11.25 11.5h.01" strokeWidth="1.8" /></>),
   trash: glyph(<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />),
   up: glyph(<path d="M4 10l4-4 4 4" />),
+  wallet: glyph(<><path d="M3.5 4.25h8.25c.97 0 1.75.78 1.75 1.75v5.75c0 .97-.78 1.75-1.75 1.75H4c-.97 0-1.75-.78-1.75-1.75V3.75c0-.7.56-1.25 1.25-1.25h7.25" /><path d="M10.75 8.9h.01" strokeWidth="2" /></>),
   wholeFile: glyph(<path d="M9 1.75H4.75a1.25 1.25 0 0 0-1.25 1.25v10c0 .69.56 1.25 1.25 1.25h6.5c.69 0 1.25-.56 1.25-1.25V5.25zM9 1.75v3.5h3.5M5.75 7.75h4.5M5.75 10h4.5M5.75 12.25h2.5" />),
 };
 
