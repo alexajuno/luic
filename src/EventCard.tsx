@@ -1,9 +1,10 @@
 import * as stylex from "@stylexjs/stylex";
 import type { FormEvent, InputHTMLAttributes, ReactNode, Ref } from "react";
+import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { TimeField } from "./TimeField";
 import { clock } from "./TimeGrid";
-import { color, space, type } from "./tokens.stylex";
+import { color, radius, space, type } from "./tokens.stylex";
 
 const DAY = 1440;
 
@@ -22,15 +23,15 @@ export function EventName({ ref, ...rest }: Omit<InputHTMLAttributes<HTMLInputEl
   return <input ref={ref} type="text" autoComplete="off" spellCheck={false} {...rest} {...stylex.props(s.name)} />;
 }
 
-export function EventWhen({ day, from, to, length, morning = 0, onChange, disabled }: {
-  day: string; from: number; to: number; length: string; morning?: number; onChange?: (from: number, to: number) => void; disabled?: boolean;
+export function EventWhen({ day, from, to, length, morning = 0, onChange, onDay, disabled }: {
+  day: string; from: number; to: number; length: string; morning?: number; onChange?: (from: number, to: number) => void; onDay?: () => void; disabled?: boolean;
 }) {
   const start = (minute: number) => { const at = minute < morning ? minute + DAY : minute; onChange!(at, at + to - from); };
   const end = (minute: number) => { let at = minute; while (at <= from) at += DAY; onChange!(from, at); };
   return (
     <div {...stylex.props(s.line)}>
       <span {...stylex.props(s.icon)}>{GLYPH.clock}</span>
-      <span {...stylex.props(s.day)}>{day}</span>
+      {onDay ? <button type="button" title="Change the day" disabled={disabled} onClick={onDay} {...stylex.props(floor.button, s.day, s.dayPick)}>{day}</button> : <span {...stylex.props(s.day)}>{day}</span>}
       {onChange ? <TimeField label="From" minute={from} onChange={start} disabled={disabled} /> : <span {...stylex.props(s.time)}>{clock(from)}</span>}
       <span aria-hidden="true" {...stylex.props(s.to)}>{GLYPH.right}</span>
       {onChange ? <TimeField label="To" minute={to} onChange={end} disabled={disabled} /> : <span {...stylex.props(s.time)}>{clock(to)}</span>}
@@ -56,6 +57,10 @@ const s = stylex.create({
   icon: { flex: "none", display: "grid", marginRight: space["--space-8"], color: color["--text-4"] },
   text: { minWidth: 0, overflowWrap: "anywhere", color: color["--text-2"] },
   day: { marginRight: space["--space-4"], whiteSpace: "nowrap" },
+  dayPick: {
+    height: 24, marginLeft: -5, marginRight: 0, padding: "0 5px", borderWidth: 0, borderRadius: radius["--radius-control"], backgroundColor: { default: "transparent", ":hover": color["--bg-icon-hover"] },
+    fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], color: color["--text-1"],
+  },
   time: { boxSizing: "content-box", paddingInline: 5, color: color["--text-1"] },
   to: { flex: "none", display: "grid", color: color["--text-4"] },
   length: { marginLeft: "auto", whiteSpace: "nowrap", color: color["--text-3"] },

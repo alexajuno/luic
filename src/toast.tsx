@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { type Ref, useEffect, useLayoutEffect, useRef } from "react";
 import { floor } from "./floor";
 import { Kbd } from "./Kbd";
+import { inField, pressed } from "./keys";
 import { media } from "./media.stylex";
 import { createStore, useStore } from "./store";
 import { color, part, radius, shadow, space, type } from "./tokens.stylex";
@@ -39,7 +40,14 @@ export function ToastHost() {
   useEffect(() => {
     if (!t) return;
     const timer = setTimeout(() => hideToast(t.id), t.action ? 8000 : 3000);
-    return () => clearTimeout(timer);
+    const onKey = (e: KeyboardEvent) => {
+      if (!t.action?.kbd || inField(e) || pressed(e) !== t.action.kbd) return;
+      e.preventDefault();
+      hideToast(t.id);
+      t.action.run();
+    };
+    addEventListener("keydown", onKey);
+    return () => { clearTimeout(timer); removeEventListener("keydown", onKey); };
   }, [t]);
   if (!t) return null;
   return <Toast key={t.id} ref={ref} text={t.text} action={t.action && { ...t.action, run: () => { hideToast(t.id); t.action!.run(); } }} />;

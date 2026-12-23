@@ -10,6 +10,18 @@ export function keyOf(e: KeyboardEvent | ReactKeyboardEvent): string {
   return BY_CODE[e.code] ?? (digit ? digit[1] : e.key);
 }
 
+const SHOWN: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Enter: "↵", Backspace: "⌫" };
+export const moves = (key: string) => key in SHOWN;
+
+export function pressed(e: KeyboardEvent): string | null {
+  const code = e.code === "BracketLeft" ? "[" : /^Key([A-Z])$/.exec(e.code)?.[1], key = (e.key === "Process" || e.key === "Unidentified") && code ? code : e.key;
+  if (e.altKey || key === "Control" || key === "Meta" || key === "Shift") return null;
+  const name = SHOWN[key] ?? (key.length === 1 ? key.toUpperCase() : key), shift = e.shiftKey && (key.length > 1 || /[a-z]/i.test(key));
+  return [(e.ctrlKey || e.metaKey) && "Ctrl", shift && "Shift", name].filter(Boolean).join(" ");
+}
+
+export const inField = (e: KeyboardEvent) => Boolean((e.target as Element).closest?.("input:not([readonly]), textarea, select, [contenteditable]"));
+
 export const enterSends = (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) =>
   !e.shiftKey && (e.ctrlKey || e.metaKey || !matchMedia("(pointer: coarse)").matches);
 

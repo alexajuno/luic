@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import {
   AgentMark, dayText, DueChip, FieldChip, FilterChip, GLYPH, GroupHead, type Hue, Kbd, LabelChip, LabelDot, LiveDot, LiveDots, Mention, Notice, NoticeLines, NoticeMark, Pill, PrioIcon,
-  PropButton, PropText, Row, RowDate, RowIcon, RowTitle, RunRow, Spacer, StateIcon, StatusItem, StatusName, StatusText, StatusWord, TreeList, TreeRow, WorkDot, WorkRing,
+  PropButton, PropText, Row, RowDate, RowIcon, RowTitle, RunRow, Spacer, StateIcon, StatusItem, StatusName, StatusText, StatusWord, Swatch, Tally, TreeList, TreeRow, WorkDot, WorkRing,
 } from "../../src";
 import { color, space } from "../../src/tokens.stylex";
 import { Column, Line, Section } from "../frame";
@@ -68,6 +68,12 @@ export function Lists() {
           <PropText>A detail with nothing to pick</PropText>
           <PropText wrap>A long one wraps: packages/web/src/parts/and-on-and-on-and-on/until-the-end</PropText>
         </Column>
+        <Column width={228}>
+          <Tally mark={<Swatch fill={s.one} />} name="Design" value={12} of={20} onClick={() => {}} open />
+          <Tally under dim name="Tokens" value={7} />
+          <Tally mark={<Swatch fill={s.two} />} name="Web" value={14} of={10} over onClick={() => {}} open={false} />
+          <Tally name="Picked" value={3} on onClick={() => {}} />
+        </Column>
         <Column width={236}>
           <TreeRow>{GLYPH.folder}src</TreeRow>
           <TreeRow on>{GLYPH.file}App.tsx</TreeRow>
@@ -93,5 +99,7 @@ export function Lists() {
 }
 
 const s = stylex.create({
+  one: { backgroundColor: color["--label-1"] },
+  two: { backgroundColor: color["--label-4"] },
   ringed: { position: "relative", width: 20, height: 20, marginInline: space["--space-4"], borderRadius: "50%", backgroundColor: color["--bg-active"] },
 });

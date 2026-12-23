@@ -1,18 +1,11 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { GLYPH } from "./icons";
+import { inField, moves, pressed } from "./keys";
 import { closeMenu, openMenu, menuOpen, type MenuItem } from "./menu";
 
-export type Shortcut = { name: string; keys: string; run: () => unknown; group?: string; icon?: ReactNode; words?: string };
+export type Shortcut = { name: string; keys: string; run: () => unknown; group?: string; icon?: ReactNode; words?: string; also?: string };
 
-const SHOWN: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Enter: "↵", Backspace: "⌫" };
 const WAIT = 1200;
-
-function pressed(e: KeyboardEvent) {
-  const code = /^Key([A-Z])$/.exec(e.code)?.[1], key = (e.key === "Process" || e.key === "Unidentified") && code ? code : e.key;
-  if (e.altKey || key === "Control" || key === "Meta" || key === "Shift") return null;
-  const name = SHOWN[key] ?? (key.length === 1 ? key.toUpperCase() : key), shift = e.shiftKey && (key.length > 1 || /[a-z]/i.test(key));
-  return [(e.ctrlKey || e.metaKey) && "Ctrl", shift && "Shift", name].filter(Boolean).join(" ");
-}
 
 export const tipOf = ({ name, keys }: Pick<Shortcut, "name" | "keys">) => (keys ? `${name}  ${/^(Ctrl|Shift) /.test(keys) ? keys : keys.split(" ").join(" then ")}` : name);
 
@@ -23,14 +16,14 @@ export function useShortcuts(all: Shortcut[]) {
     let first = "", timer = 0;
     const forget = () => { first = ""; clearTimeout(timer); };
     const onKey = (e: KeyboardEvent) => {
-      const key = pressed(e), field = (e.target as Element).closest?.("input, textarea, select, [contenteditable]");
-      if (!key || e.isComposing || menuOpen() || document.querySelector("[aria-modal=true]") || (field && !key.startsWith("Ctrl "))) return;
-      const whole = first ? `${first} ${key}` : key, found = now.current.find((s) => s.keys === whole) ?? now.current.find((s) => s.keys === key);
+      const key = pressed(e), by = (keys: string) => now.current.find((s) => s.keys === keys || s.also === keys);
+      if (!key || e.isComposing || menuOpen() || document.querySelector("[aria-modal=true]") || (inField(e) && !key.startsWith("Ctrl "))) return;
+      const found = (first && by(`${first} ${key}`)) || by(key);
       const starts = !found && now.current.some((s) => s.keys.startsWith(`${key} `));
       forget();
       if (!found && !starts) return;
       e.preventDefault();
-      if (found) return void (e.repeat && !SHOWN[e.key] ? null : found.run());
+      if (found) return void (e.repeat && !moves(e.key) ? null : found.run());
       first = key;
       timer = window.setTimeout(forget, WAIT);
     };

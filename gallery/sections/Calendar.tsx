@@ -48,7 +48,7 @@ function NewEvent({ span, changed, add }: { span: GridSpan; changed?: (drawn: Dr
       <Button type="submit" size="sm" variant="primary" disabled={!drawn.name.trim()}>Create</Button>
     </>}>
       <EventName autoFocus={changed !== undefined} aria-label="Name" placeholder="Event name" value={drawn.name} onChange={(e) => change({ name: e.target.value })} />
-      <EventWhen day={NAMES[Number(span.column)]} from={drawn.from} to={drawn.to} length={long(drawn.from, drawn.to)} onChange={(from, to) => change({ from, to })} />
+      <EventWhen day={NAMES[Number(span.column)]} from={drawn.from} to={drawn.to} length={long(drawn.from, drawn.to)} onChange={(from, to) => change({ from, to })} onDay={() => {}} />
     </EventCard>
   );
 }
