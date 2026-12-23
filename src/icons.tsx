@@ -7,7 +7,7 @@ const glyph = (path: ReactNode) => (
 export const GLYPH = {
   calendar: glyph(<><rect x="2.25" y="2.75" width="11.5" height="11" rx="2" /><path d="M2.5 6.25h11M5.5 1.5v2.25M10.5 1.5v2.25" /></>),
   chat: glyph(<path d="M8 2.5c3.3 0 5.75 2.1 5.75 5s-2.45 5-5.75 5c-.7 0-1.37-.1-2-.27L3 13.75l.75-2.6C2.8 10.25 2.25 9 2.25 7.5c0-2.9 2.45-5 5.75-5z" />),
-  check: glyph(<path d="M3.5 8.25l3 3 6-6.5" />),
+  check: glyph(<path d="M3.75 7.75L7 11.25l5.25-6.5" strokeWidth="1.5" />),
   clock: glyph(<><circle cx="8" cy="8" r="5.75" /><path d="M8 5v3.25l2 1.25" /></>),
   close: glyph(<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />),
   dark: glyph(<path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z" />),
