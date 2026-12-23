@@ -1,14 +1,16 @@
 import * as stylex from "@stylexjs/stylex";
-import type { ButtonHTMLAttributes, Ref } from "react";
+import { cloneElement, type ButtonHTMLAttributes, type ReactElement, type Ref } from "react";
 import { color, motion, radius, shadow, space, type } from "./tokens.stylex";
 
-export type SelectButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { ref?: Ref<HTMLButtonElement> };
+const CARET_DOWN = <svg width="9" height="5" viewBox="0 0 9 5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.25 0.9l3.25 3.2 3.25-3.2" /></svg>;
 
-export function SelectButton({ children, type: kind = "button", ...rest }: SelectButtonProps) {
+export type SelectButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { ref?: Ref<HTMLButtonElement>; chevron?: ReactElement<{ className?: string }> };
+
+export function SelectButton({ children, chevron = CARET_DOWN, type: kind = "button", ...rest }: SelectButtonProps) {
   return (
     <button data-ui="select-button" type={kind} {...rest} {...stylex.props(s.select)}>
       {children}
-      <svg {...stylex.props(s.chev)} width="9" height="5" viewBox="0 0 9 5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.25 0.9l3.25 3.2 3.25-3.2" /></svg>
+      {cloneElement(chevron, stylex.props(s.chev))}
     </button>
   );
 }

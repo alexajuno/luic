@@ -1,16 +1,18 @@
 import * as stylex from "@stylexjs/stylex";
-import type { InputHTMLAttributes, Ref } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { color, radius, space, type } from "./tokens.stylex";
 
-export type PanelSearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style" | "type"> & { ref?: Ref<HTMLInputElement> };
+export type PanelSearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style" | "type"> & { ref?: Ref<HTMLInputElement>; icon?: ReactNode };
 
-export function PanelSearch({ ref, ...rest }: PanelSearchProps) {
+export function PanelSearch({ ref, icon = GLYPH.search, ...rest }: PanelSearchProps) {
+  const input = <input ref={ref} type="text" {...rest} {...stylex.props(floor.field, s.input)} />;
+  if (icon === null) return input;
   return (
     <span {...stylex.props(s.box)}>
-      <span aria-hidden {...stylex.props(s.icon)}>{GLYPH.search}</span>
-      <input ref={ref} type="text" {...rest} {...stylex.props(floor.field, s.input)} />
+      <span aria-hidden {...stylex.props(s.icon)}>{icon}</span>
+      {input}
     </span>
   );
 }
