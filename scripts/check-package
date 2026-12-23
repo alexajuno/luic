@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+app=$(mktemp -d "${TMPDIR:-/tmp}/luic-app.XXXXXX")
+trap 'rm -rf "${app:?}"' EXIT
+cd "$here"
+pnpm pack --pack-destination "$app" >/dev/null
+tarball=$(ls "$app"/luic-*.tgz)
+mkdir "$app/src"
+cat > "$app/package.json" <<JSON
+{ "name": "luic-app", "private": true, "type": "module",
+  "dependencies": { "luic": "file:$tarball", "@stylexjs/stylex": "0.19.1", "react": "^19.3.1", "react-dom": "^19.3.1" },
+  "devDependencies": { "@stylexjs/unplugin": "0.19.1", "@types/react": "^19.3.0", "@types/react-dom": "^19.3.0", "@vitejs/plugin-react": "^6.1.2", "typescript": "^7.0.2", "vite": "^8.3.4" } }
+JSON
+cp tsconfig.json "$app/"
+sed '/build: {/d' vite.config.ts > "$app/vite.config.ts"
+echo '<!doctype html><div id="root"></div><script type="module" src="/src/main.tsx"></script>' > "$app/index.html"
+echo '#root { display: contents; }' > "$app/src/index.css"
+cat > "$app/src/main.tsx" <<'TSX'
+import * as stylex from "@stylexjs/stylex";
+import { createRoot } from "react-dom/client";
+import { Button, Card, GLYPH } from "luic";
+import { color } from "luic/tokens.stylex";
+import { watchTheme } from "luic/theme";
+import "luic/luic.css";
+import "./index.css";
+
+watchTheme();
+const s = stylex.create({ mine: { outlineColor: color["--danger"] } });
+createRoot(document.getElementById("root")!).render(<Card title="App" xstyle={s.mine}><Button variant="primary" icon={GLYPH.plus}>Go</Button></Card>);
+TSX
+cd "$app"
+pnpm install --silent
+pnpm exec tsc --noEmit -p .
+pnpm exec vite build --logLevel warn
+css=$(cat dist/assets/*.css | tr -d '[:space:]')
+for want in 'var(--btn-primary)' 'var(--bg-card)' 'outline-color:var(--danger)' '--bg-app:' 'InterVariable'; do
+  grep -qF -- "$want" <<<"$css" || { echo "the app's CSS has no $want"; exit 1; }
+done
+! grep -rq 'Unexpected .stylex' dist/assets/*.js || { echo "StyleX was left to run in the browser"; exit 1; }
+echo "luic installs, type checks and builds in an app of its own"
