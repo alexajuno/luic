@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { cloneElement, type ButtonHTMLAttributes } from "react";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
-import { color, motion } from "./tokens.stylex";
+import { color, motion, radius } from "./tokens.stylex";
 import { sx } from "./sx";
 
 export type FoldToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "children"> & { open: boolean; label?: string; hook?: string };
@@ -31,6 +31,7 @@ const s = stylex.create({
     height: 20,
     padding: 2,
     borderWidth: 0,
+    borderRadius: radius["--radius-pill"],
     backgroundColor: "transparent",
     color: { default: color["--group-toggle"], ":hover": color["--text-2"], [stylex.when.ancestor(":hover")]: color["--text-2"] },
   },
