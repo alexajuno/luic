@@ -1,0 +1,37 @@
+{
+  "name": "luic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linear-style React components and tokens, shipped as StyleX source",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "files": ["src", "tsconfig.json"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.stylex": "./src/tokens.stylex.ts",
+    "./media.stylex": "./src/media.stylex.ts",
+    "./theme": "./src/theme.ts",
+    "./luic.css": "./src/luic.css"
+  },
+  "scripts": {
+    "dev": "vite gallery --config vite.config.ts --host 127.0.0.1 --port 8770 --strictPort",
+    "build": "vite build gallery --config vite.config.ts",
+    "check": "tsc --noEmit && node scripts/check.ts",
+    "check:package": "scripts/check-package"
+  },
+  "peerDependencies": {
+    "@stylexjs/stylex": ">=0.19.1 <1",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@stylexjs/stylex": "0.19.1",
+    "@stylexjs/unplugin": "0.19.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  }
+}

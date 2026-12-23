@@ -1,0 +1,18 @@
+@font-face {
+  font-family: "Inter Variable";
+  src: url("./fonts/InterVariable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+html { background: var(--bg-app); }
+body {
+  margin: 0;
+  font: var(--weight-regular) var(--font-size-sm)/1.5 var(--font);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+svg { flex: none; }
