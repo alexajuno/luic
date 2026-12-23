@@ -59,7 +59,6 @@ export function Toast({ text, action: act, xstyle, ref }: { text: string; action
       <span>{text}</span>
       {act && (
         <>
-          <span aria-hidden="true" {...stylex.props(s.dot)}>·</span>
           <button type="button" data-ui="toast-action" onClick={act.run} {...stylex.props(floor.button, s.act)}>{act.label}</button>
           {act.kbd && <Kbd>{act.kbd}</Kbd>}
         </>
@@ -80,7 +79,6 @@ const s = stylex.create({
     borderRadius: radius["--radius-field"], boxShadow: shadow["--shadow-pop"], fontSize: type["--font-size-sm"], color: color["--text-1"],
   },
   bare: { paddingRight: 14 },
-  dot: { color: color["--text-4"] },
   act: {
     height: 26, paddingBlock: 0, paddingInline: 8, borderWidth: 0,
     backgroundColor: { default: "transparent", ":hover": color["--bg-pop-on"] }, color: color["--text-1"],
