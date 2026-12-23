@@ -10,14 +10,13 @@ export type CheckChipProps = {
   title?: string;
   children: ReactNode;
   xstyle?: stylex.StyleXStyles;
-  tick?: ReactElement<{ className?: string }>;
 };
 
-export function CheckChip({ on, change, title, children, xstyle, tick = GLYPH.check }: CheckChipProps) {
+export function CheckChip({ on, change, title, children, xstyle }: CheckChipProps) {
   return (
     <label title={title} {...stylex.props(s.label, xstyle)}>
       <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} {...stylex.props(s.input, stylex.defaultMarker())} />
-      <span {...stylex.props(s.box, on && s.boxOn)}>{on && cloneElement(tick, { className: join(tick.props.className, cls(s.tick)) })}</span>
+      <span {...stylex.props(s.box, on && s.boxOn)}>{on && cloneElement(GLYPH.tick, { className: join(GLYPH.tick.props.className, cls(s.tick)) })}</span>
       {children}
     </label>
   );

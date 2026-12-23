@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { cloneElement, createContext, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
-import { CHEVRON } from "./icons";
+import { GLYPH } from "./icons";
 import { shimmer } from "./Shimmer";
 import { floor } from "./floor";
 import { color, motion, radius, type } from "./tokens.stylex";
@@ -14,11 +14,11 @@ export function StepState({ busy = false, error = false, children }: { busy?: bo
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className">;
 
-export function FoldHead({ open, wide, chevron = CHEVRON, children, ...rest }: ButtonProps & { open: boolean; wide?: boolean; chevron?: ReactElement<{ className?: string }> }) {
+export function FoldHead({ open, wide, children, ...rest }: ButtonProps & { open: boolean; wide?: boolean }) {
   return (
     <button type="button" data-ui="fold" {...rest} {...stylex.props(floor.button, s.head, wide && s.wide)}>
       {children}
-      {cloneElement(chevron, stylex.props(s.chev, open && s.chevOpen))}
+      {cloneElement(GLYPH.chevron, stylex.props(s.chev, open && s.chevOpen))}
     </button>
   );
 }

@@ -5,7 +5,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { floor } from "./floor";
-import { CHEVRON, GLYPH } from "./icons";
+import { GLYPH } from "./icons";
 import { Kbd } from "./Kbd";
 import { keyOf } from "./keys";
 import { media } from "./media.stylex";
@@ -356,10 +356,10 @@ export function MenuItems({ items, at, empty }: { items: MenuItem[]; at: number;
         {item.toggle && <MenuCheck on={i === at} checked={!!item.checked} />}
         {item.icon && (command ? item.icon : <span {...stylex.props(s.glyph)}>{item.icon}</span>)}
         <MenuName sub={item.sub && marked(item.sub, item.subMarks)}>{marked(item.label, item.marks)}</MenuName>
-        {item.current && MENU_TICK}
+        {item.current && cloneElement(GLYPH.tick, stylex.props(s.tick))}
         {item.hint !== undefined && <span {...stylex.props(s.shortcut)}>{item.hint}</span>}
         {item.keys && <MenuKeys keys={item.keys} />}
-        {item.more && MENU_CHEVRON}
+        {item.more && cloneElement(GLYPH.chevron, stylex.props(s.chev))}
       </MenuRow>,
     );
   });
@@ -389,7 +389,7 @@ export function MenuName({ sub, xstyle, children, ...rest }: Omit<HTMLAttributes
 function MenuCheck({ on, checked }: { on: boolean; checked: boolean }) {
   return (
     <span {...stylex.props(s.check, (on || checked) && s.checkShown, checked && s.checked)} role="checkbox" aria-checked={checked}>
-      {checked ? CHECK_TICK : null}
+      {checked ? cloneElement(GLYPH.tick, stylex.props(s.checkTick)) : null}
     </span>
   );
 }
@@ -715,7 +715,3 @@ const dyn = stylex.create({
   width: (v: number) => ({ width: v }),
   tall: (v: number) => ({ maxHeight: v, overflow: "auto" }),
 });
-
-const MENU_TICK = cloneElement(GLYPH.check, stylex.props(s.tick));
-const CHECK_TICK = cloneElement(GLYPH.check, stylex.props(s.checkTick));
-const MENU_CHEVRON = cloneElement(CHEVRON, stylex.props(s.chev));

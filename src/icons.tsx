@@ -1,9 +1,17 @@
 import * as stylex from "@stylexjs/stylex";
-import type { ReactNode } from "react";
+import { cloneElement, type ReactNode } from "react";
 import { color } from "./tokens.stylex";
 
 const glyph = (path: ReactNode) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
+);
+
+export const CARET = <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 1.5l4 3.5-4 3.5z" /></svg>;
+export const CHEVRON = (
+  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+);
+export const TRIANGLE = (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 5.75v4.5L10.25 8z" /></svg>
 );
 
 export const GLYPH = {
@@ -17,6 +25,7 @@ export const GLYPH = {
   changes: glyph(<path d="M9 1.75H4.75a1.25 1.25 0 0 0-1.25 1.25v10c0 .69.56 1.25 1.25 1.25h6.5c.69 0 1.25-.56 1.25-1.25V5.25zM9 1.75v3.5h3.5M8 5.25v3M6.5 6.75h3M6.5 10.75h3" />),
   chat: glyph(<path d="M8 2.5c3.3 0 5.75 2.1 5.75 5s-2.45 5-5.75 5c-.7 0-1.37-.1-2-.27L3 13.75l.75-2.6C2.8 10.25 2.25 9 2.25 7.5c0-2.9 2.45-5 5.75-5z" />),
   check: glyph(<path d="M3.75 7.75L7 11.25l5.25-6.5" strokeWidth="1.5" />),
+  chevron: CHEVRON,
   circle: glyph(<circle cx="8" cy="8" r="5.75" />),
   clock: glyph(<><circle cx="8" cy="8" r="5.75" /><path d="M8 5v3.25l2 1.25" /></>),
   close: glyph(<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />),
@@ -49,8 +58,10 @@ export const GLYPH = {
   pencil: glyph(<path d="M10.5 2.75l2.75 2.75L6 12.75H3.25V10zM9 4.25L11.75 7" />),
   pin: glyph(<path d="M9.75 2.25l4 4-1.6.55-2.65 2.65.45 3.05-1.1 1.1L2.4 7.15l1.1-1.1 3.05.45L9.2 3.85zM5.35 10.65 2.25 13.75" />),
   plus: glyph(<path d="M8 3.5v9M3.5 8h9" />),
+  remove: cloneElement(glyph(<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />), { width: 12, height: 12 }),
   right: glyph(<path d="M6 4l4 4-4 4" />),
   search: glyph(<><circle cx="7" cy="7" r="4.25" /><path d="M10.25 10.25l3.25 3.25" /></>),
+  selectCaret: <svg width="9" height="5" viewBox="0 0 9 5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.25 0.9l3.25 3.2 3.25-3.2" /></svg>,
   send: glyph(<path d="M8 13V3.25M3.75 7.25L8 3l4.25 4.25" strokeWidth="1.5" />),
   server: glyph(<><rect x="2.25" y="2.25" width="11.5" height="4.75" rx="1.25" /><rect x="2.25" y="9" width="11.5" height="4.75" rx="1.25" /><path d="M4.75 4.625h.01M4.75 11.375h.01" /></>),
   sliders: glyph(<path d="M2.5 4.5h3M9.5 4.5h4M2.5 11.5h6M12.5 11.5h1M7.5 3v3M10.5 10v3" />),
@@ -59,19 +70,19 @@ export const GLYPH = {
   system: glyph(<><rect x="2" y="3" width="12" height="8.5" rx="1.5" /><path d="M6 14h4M8 11.5V14" /></>),
   tag: glyph(<><path d="M2.5 3.5a1 1 0 0 1 1-1h4.1c.27 0 .52.1.7.3l5 5a1 1 0 0 1 0 1.4l-4.1 4.1a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1-.3-.7z" /><path d="M5.5 5.5h.01" strokeWidth="1.8" /></>),
   target: glyph(<><path d="M13.75 6.5V4.75a2 2 0 0 0-2-2h-7.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2H6M2.5 6.25h11M5.5 1.5v2.25M10.5 1.5v2.25" /><circle cx="11.25" cy="11.5" r="2.75" /><path d="M11.25 11.5h.01" strokeWidth="1.8" /></>),
+  tick: glyph(<path d="M3.75 7.75L7 11.25l5.25-6.5" strokeWidth="1.5" />),
   trash: glyph(<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />),
+  triangle: TRIANGLE,
   up: glyph(<path d="M4 10l4-4 4 4" />),
   wallet: glyph(<><path d="M3.5 4.25h8.25c.97 0 1.75.78 1.75 1.75v5.75c0 .97-.78 1.75-1.75 1.75H4c-.97 0-1.75-.78-1.75-1.75V3.75c0-.7.56-1.25 1.25-1.25h7.25" /><path d="M10.75 8.9h.01" strokeWidth="2" /></>),
   wholeFile: glyph(<path d="M9 1.75H4.75a1.25 1.25 0 0 0-1.25 1.25v10c0 .69.56 1.25 1.25 1.25h6.5c.69 0 1.25-.56 1.25-1.25V5.25zM9 1.75v3.5h3.5M5.75 7.75h4.5M5.75 10h4.5M5.75 12.25h2.5" />),
 };
 
-export const CARET = <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 1.5l4 3.5-4 3.5z" /></svg>;
-export const CHEVRON = (
-  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
-);
-export const TRIANGLE = (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 5.75v4.5L10.25 8z" /></svg>
-);
+export type Icons = typeof GLYPH;
+
+export function setIcons(own: Partial<Icons>) {
+  Object.assign(GLYPH, own);
+}
 
 export type State = "backlog" | "todo" | "running" | "landing" | "waiting" | "done" | "dropped";
 export const STATES: State[] = ["backlog", "todo", "running", "landing", "waiting", "done", "dropped"];

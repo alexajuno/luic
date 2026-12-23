@@ -30,7 +30,7 @@ export { type FootChipProps, FootChip } from "./FootChip";
 export { FootPill } from "./FootPill";
 export { HeadTab } from "./HeadTab";
 export { type IconButtonProps, IconButton } from "./IconButton";
-export { GLYPH, CARET, CHEVRON, TRIANGLE, type State, STATES, StateIcon, type Priority, PRIORITIES, PrioIcon, type PullState, PULL_STATES, PullIcon } from "./icons";
+export { type Icons, setIcons, GLYPH, CARET, CHEVRON, TRIANGLE, type State, STATES, StateIcon, type Priority, PRIORITIES, PrioIcon, type PullState, PULL_STATES, PullIcon } from "./icons";
 export { Kbd } from "./Kbd";
 export { keyOf, enterSends, inField, pressed, useEditorKeys } from "./keys";
 export { type LineButtonProps, LineButton } from "./LineButton";

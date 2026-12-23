@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { cloneElement, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import { IconButton } from "./IconButton";
 import { floor } from "./floor";
-import { GLYPH, TRIANGLE } from "./icons";
+import { GLYPH } from "./icons";
 import { Link } from "./link";
 import { sx } from "./sx";
 import { color, motion, part, radius, shadow, space, type } from "./tokens.stylex";
@@ -66,7 +66,7 @@ export function GroupHead({ folded, toggle, toggleTip, icon, label, count, add, 
   return (
     <div data-ui="group-head" data-tip-raised="" {...rest} {...stylex.props(r.group)}>
       <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} aria-expanded={!folded} onClick={toggle} {...stylex.props(floor.button, r.toggle)}>
-        {cloneElement(TRIANGLE, stylex.props(r.triangle, folded && r.triangleFolded))}
+        {cloneElement(GLYPH.triangle, stylex.props(r.triangle, folded && r.triangleFolded))}
       </button>
       {icon}{label}<span {...stylex.props(r.count)}>{count}</span>
       {add && <IconButton size="sm" xstyle={r.add} type="button" label={addLabel} onClick={add} icon={GLYPH.plus} />}

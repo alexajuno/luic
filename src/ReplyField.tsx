@@ -5,7 +5,7 @@ import { enterSends } from "./keys";
 import { RoundButton } from "./RoundButton";
 import { color, motion, part, size, space, type } from "./tokens.stylex";
 
-export function ReplyField({ value, onChange, onSend, placeholder = "Reply…", label = "Reply", sendIcon = GLYPH.send }: { value: string; onChange: (text: string) => void; onSend: () => void; placeholder?: string; label?: string; sendIcon?: ReactElement<{ className?: string }> }) {
+export function ReplyField({ value, onChange, onSend, placeholder = "Reply…", label = "Reply" }: { value: string; onChange: (text: string) => void; onSend: () => void; placeholder?: string; label?: string }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && enterSends(e) && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); }
@@ -14,7 +14,7 @@ export function ReplyField({ value, onChange, onSend, placeholder = "Reply…", 
   return (
     <div data-ui="reply-field" onClick={() => box.current?.focus()} {...stylex.props(s.frame)}>
       <textarea ref={box} rows={1} aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={keys} {...stylex.props(s.text)} />
-      <RoundButton kind="send" small title="Send  Enter" aria-label="Send" disabled={!value.trim()} icon={sendIcon}
+      <RoundButton kind="send" small title="Send  Enter" aria-label="Send" disabled={!value.trim()} icon={GLYPH.send}
         onMouseDown={(e) => e.preventDefault()} onClick={onSend} />
     </div>
   );

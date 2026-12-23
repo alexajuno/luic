@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { cloneElement, type ButtonHTMLAttributes } from "react";
 import { floor } from "./floor";
-import { TRIANGLE } from "./icons";
+import { GLYPH } from "./icons";
 import { color, motion } from "./tokens.stylex";
 
 export type FoldToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "children"> & { open: boolean; label?: string };
@@ -9,7 +9,7 @@ export type FoldToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "sty
 export function FoldToggle({ open, label = open ? "Collapse section" : "Expand section", ...rest }: FoldToggleProps) {
   return (
     <button type="button" data-ui="fold-toggle" aria-label={label} aria-expanded={open} {...rest} {...stylex.props(floor.button, s.toggle)}>
-      {cloneElement(TRIANGLE, stylex.props(s.triangle, open && s.open))}
+      {cloneElement(GLYPH.triangle, stylex.props(s.triangle, open && s.open))}
     </button>
   );
 }
