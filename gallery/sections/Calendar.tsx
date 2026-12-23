@@ -1,6 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
-import { type FormEvent, useState } from "react";
-import { Button, Card, clock, closeMenu, type GridBlock, type GridColumn, type GridSpan, openMenu, TextField, TimeGrid, toast } from "../../src";
+import { useState } from "react";
+import {
+  Button, Card, closeMenu, EventCard, EventLine, EventName, eventPop, EventWhen, GLYPH, type GridBlock, type GridColumn, type GridSpan, IconButton, MenuBox, type MonthDay, MonthGrid, openMenu, Swatch, type SwatchOption, SwatchPick, TimeGrid, toast,
+} from "../../src";
 import { color, space, type } from "../../src/tokens.stylex";
 import { Section } from "../frame";
 
@@ -20,30 +22,64 @@ const WEEK: Entry[][] = [
 ];
 const block = ([from, to, name, fill, planned]: Entry, i: number): GridBlock => ({ id: `${i} ${name}`, from, to, name, note: `${Math.round((to - from) / 6) / 10}h`, fill: fills[fill], planned });
 
-function Naming({ span, add }: { span: GridSpan; add: (name: string) => void }) {
-  const [name, setName] = useState("");
-  const send = (e: FormEvent) => { e.preventDefault(); if (name.trim()) { closeMenu(); add(name.trim()); } };
+const month = Array.from({ length: 35 }, (_, i): MonthDay => {
+  const date = i - 1, out = date < 1 || date > 31, day = out ? (date < 1 ? 30 + date : date - 31) : date, past = !out && date < 17, working = i % 7 < 5;
+  return {
+    key: String(i), name: `Day ${day}`, date: day, out, today: date === 16,
+    items: [
+      ...(past && working ? [{ id: "work", name: "Work", note: `${6 + (i % 3)}h`, fill: fills.work }] : []), ...(past ? [{ id: "guitar", name: "Guitar", note: `${1 + (i % 2)}h`, fill: fills.study }] : []),
+      ...(date === 12 ? ["Breakfast", "Market", "Film", "Dinner with Ada", "A long walk home", "Reading"].map((name) => ({ id: name, name, note: "1h", fill: fills.rest })) : []),
+      ...(date === 18 ? [{ id: "dentist", name: "Dentist", note: "14:00", planned: true }] : []), ...(date === 24 ? [{ id: "holiday", name: "Public holiday", planned: true }] : []),
+    ],
+  };
+});
+
+type Kind = keyof typeof fills;
+const KINDS: SwatchOption<Kind>[] = [{ key: "work", name: "Work", fill: fills.work }, { key: "study", name: "Study", fill: fills.study }, { key: "rest", name: "Rest", fill: fills.rest }, { key: "sleep", name: "Sleep", fill: fills.sleep }];
+type Drawn = GridSpan & { name: string; kind: Kind };
+const long = (from: number, to: number) => `${Math.floor((to - from) / 60)}h${(to - from) % 60 ? ` ${(to - from) % 60}m` : ""}`;
+
+function NewEvent({ span, changed, add }: { span: GridSpan; changed?: (drawn: Drawn) => void; add: (drawn: Drawn) => void }) {
+  const [drawn, setDrawn] = useState<Drawn>({ ...span, name: "", kind: "work" });
+  const change = (to: Partial<Drawn>) => { const next = { ...drawn, ...to }; setDrawn(next); changed?.(next); };
   return (
-    <form onSubmit={send} {...stylex.props(s.form)}>
-      <TextField autoFocus aria-label="Name" placeholder="Event name" value={name} onChange={(e) => setName(e.target.value)} />
-      <div {...stylex.props(s.foot)}>{clock(span.from)} to {clock(span.to)}<Button type="submit" variant="primary" disabled={!name.trim()} xstyle={s.add}>Create event</Button></div>
-    </form>
+    <EventCard onSubmit={() => { if (drawn.name.trim()) add(drawn); }} foot={<>
+      <SwatchPick label="Kind" options={KINDS} value={drawn.kind} onPick={(kind) => change({ kind })} />
+      <Button type="submit" size="sm" variant="primary" disabled={!drawn.name.trim()}>Create</Button>
+    </>}>
+      <EventName autoFocus={changed !== undefined} aria-label="Name" placeholder="Event name" value={drawn.name} onChange={(e) => change({ name: e.target.value })} />
+      <EventWhen day={NAMES[Number(span.column)]} from={drawn.from} to={drawn.to} length={long(drawn.from, drawn.to)} onChange={(from, to) => change({ from, to })} />
+    </EventCard>
   );
 }
 
 export function Calendar() {
-  const [week, setWeek] = useState(WEEK), [draft, setDraft] = useState<GridSpan | null>(null);
+  const [week, setWeek] = useState(WEEK), [draft, setDraft] = useState<Drawn | null>(null);
   const columns = week.map((entries, i): GridColumn => ({ key: String(i), name: NAMES[i], today: i === 2, allDay: i === 3 ? ["Public holiday"] : [], blocks: entries.map(block) }));
   const create = (span: GridSpan, at: Element) => {
-    setDraft(span);
+    setDraft({ ...span, name: "", kind: "work" });
     openMenu({
-      anchor: at, beside: true, width: 264, items: () => [], onClose: () => setDraft(null),
-      render: () => <Naming span={span} add={(name) => setWeek((was) => was.map((day, i) => (String(i) === span.column ? [...day, [span.from, span.to, name, "work", true] as Entry] : day)))} />,
+      anchor: at, beside: true, xstyle: eventPop.box, items: () => [], onClose: () => setDraft(null),
+      render: () => <NewEvent span={span} changed={setDraft} add={(d) => {
+        closeMenu();
+        setWeek((was) => was.map((day, i) => (String(i) === d.column ? [...day, [d.from, d.to, d.name.trim(), d.kind] as Entry] : day)));
+      }} />,
     });
   };
   return (
     <Section title="Time grid">
-      <Card flush><TimeGrid label="A week" columns={columns} first={360} last={1380} hour={36} now={735} draft={draft} onDraft={create} onOpen={(b) => toast(`Opened ${b.name}`)} /></Card>
+      <div {...stylex.props(s.cards)}>
+        <MenuBox xstyle={[eventPop.box, s.still]}><NewEvent span={{ column: "2", from: 840, to: 930 }} add={(d) => toast(`Created ${d.name}`)} /></MenuBox>
+        <MenuBox xstyle={[eventPop.box, s.still]}>
+          <EventCard foot={<><span {...stylex.props(s.kind)}><Swatch fill={fills.rest} />Rest</span><IconButton size="sm" label="Remove" icon={GLYPH.trash} /></>}>
+            <EventName readOnly aria-label="Name" value="Dinner with Ada" />
+            <EventWhen day="Fri 11" from={1080} to={1200} length="2h" />
+            <EventLine icon={GLYPH.pin}>The long table</EventLine>
+          </EventCard>
+        </MenuBox>
+      </div>
+      <Card flush><TimeGrid label="A week" columns={columns} first={360} last={1380} hour={36} now={735} draft={draft && { ...draft, fill: fills[draft.kind] }} onDraft={create} onOpen={(b) => toast(`Opened ${b.name}`)} /></Card>
+      <Card flush xstyle={s.day}><MonthGrid label="A month" heads={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} days={month} onOpen={(d) => toast(`Opened ${d.name}`)} /></Card>
       <Card flush xstyle={s.day}>
         <TimeGrid label="A day" first={480} last={1080} hour={44} columns={[{
           key: "day", name: "A day", lanes: [{ name: "Laptop", share: 3 }, { name: "Phone", share: 2 }],
@@ -59,7 +95,7 @@ export function Calendar() {
 
 const s = stylex.create({
   day: { marginTop: space["--space-12"] },
-  form: { display: "flex", flexDirection: "column", gap: space["--space-10"], paddingTop: space["--space-10"], paddingBottom: space["--space-6"], paddingInline: space["--space-10"] },
-  foot: { display: "flex", alignItems: "center", fontSize: type["--font-size-xs"], color: color["--text-3"], fontVariantNumeric: "tabular-nums" },
-  add: { marginLeft: "auto" },
+  cards: { display: "flex", flexWrap: "wrap", gap: space["--space-16"], marginBottom: space["--space-16"] },
+  still: { position: "static" },
+  kind: { display: "inline-flex", alignItems: "center", gap: space["--space-6"], paddingInline: space["--space-6"], fontSize: type["--font-size-xs"], fontWeight: type["--weight-medium"], color: color["--text-1"] },
 });

@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { media } from "./media.stylex";
-import { color, radius, space, type } from "./tokens.stylex";
+import { color, radius, shadow, space, type } from "./tokens.stylex";
 
 export type GridBlock = { id: string; from: number; to: number; name: string; note?: string; detail?: string; fill?: stylex.StyleXStyles; planned?: boolean; lane?: number };
 export type GridLane = { name: string; share: number };
@@ -16,38 +16,44 @@ export type TimeGridProps = {
   hour?: number;
   step?: number;
   now?: number;
-  draft?: (GridSpan & { name?: string }) | null;
+  draft?: (GridSpan & { name?: string; fill?: stylex.StyleXStyles }) | null;
   onDraft?: (span: GridSpan, at: Element) => void;
   onOpen?: (block: GridBlock, column: GridColumn, at: Element) => void;
   xstyle?: stylex.StyleXStyles;
 };
 
+const SLIP = 4;
+const SLACK = 15;
+const ASIDE = 0.6;
+
 export const clock = (minute: number) => `${Math.floor(minute / 60 + 24) % 24}:${String(((minute % 60) + 60) % 60).padStart(2, "0")}`;
+
+const near = (a: GridBlock, b: GridBlock) => Math.min(SLACK, (a.to - a.from) / 2, (b.to - b.from) / 2);
 
 export function packed(blocks: GridBlock[]) {
   const out = new Map<string, { left: number; width: number }>();
-  let group: { block: GridBlock; at: number }[] = [], ends: number[] = [], until = -Infinity;
+  const over = (a: GridBlock, b: GridBlock) => a.from < b.to - near(a, b) && a.to > b.from + near(a, b);
+  let group: { block: GridBlock; at: number }[] = [], ends: GridBlock[] = [];
   const settle = () => {
     for (const { block, at } of group) {
       let wide = 1;
-      while (at + wide < ends.length && !group.some((o) => o.at === at + wide && o.block.from < block.to && o.block.to > block.from)) wide++;
+      while (at + wide < ends.length && !group.some((o) => o.at === at + wide && over(o.block, block))) wide++;
       out.set(block.id, { left: at / ends.length, width: wide / ends.length });
     }
     group = [];
     ends = [];
   };
   for (const block of [...blocks].sort((a, b) => a.from - b.from || b.to - a.to)) {
-    if (block.from >= until) settle();
-    const free = ends.findIndex((end) => end <= block.from), at = free < 0 ? ends.length : free;
-    ends[at] = block.to;
+    if (!group.some((o) => over(o.block, block))) settle();
+    const free = ends.findIndex((last) => !over(last, block)), at = free < 0 ? ends.length : free;
+    ends[at] = block;
     group.push({ block, at });
-    until = Math.max(until, block.to);
   }
   settle();
   return out;
 }
 
-const SLIP = 4;
+
 const TAP = 60;
 
 export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, step = 15, now, draft, onDraft, onOpen, xstyle }: TimeGridProps) {
@@ -136,7 +142,11 @@ export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, st
               {c.today && now !== undefined && now >= first && now <= last && <span aria-hidden="true" {...stylex.props(s.nowHere, dyn.top(y(now)))} />}
               {shown?.column === c.key && (
                 <div data-draft="" {...stylex.props(s.draft, dyn.top(y(shown.from)), dyn.tall(Math.max(12, y(shown.to) - y(shown.from) - 2)))}>
-                  {y(shown.to) - y(shown.from) >= 16 && <span {...stylex.props(s.line)}>{(!pull && draft?.name) || `${clock(shown.from)} to ${clock(shown.to)}`}</span>}
+                  <span aria-hidden="true" {...stylex.props(s.wash, s.deep, (!pull && draft?.fill) || s.plain)} /><span aria-hidden="true" {...stylex.props(s.edge, (!pull && draft?.fill) || s.plain)} />
+                  {y(shown.to) - y(shown.from) >= 16 && <span {...stylex.props(s.words)}>
+                    {!pull && draft?.name && <span {...stylex.props(s.line, s.name)}>{draft.name}</span>}
+                    {(pull || !draft?.name || y(shown.to) - y(shown.from) >= 34) && <span {...stylex.props(s.line, s.span)}>{clock(shown.from)} to {clock(shown.to)}</span>}
+                  </span>}
                 </div>
               )}
             </div>
@@ -151,21 +161,22 @@ type BlocksProps = { column: GridColumn; first: number; last: number; hour: numb
 
 function Blocks({ column, first, last, y, onOpen }: BlocksProps) {
   const seen = column.blocks.filter((b) => b.to > first && b.from < last), lanes = column.lanes ?? [], whole = lanes.reduce((n, l) => n + l.share, 0);
-  const inLane = (lane: number | undefined) => seen.filter((b) => (lanes.length ? b.lane : undefined) === lane);
-  const groups = [undefined, ...lanes.keys()].map((lane) => ({
-    lane, places: packed(inLane(lane)), blocks: inLane(lane),
-    left: lane === undefined ? 0 : lanes.slice(0, lane).reduce((n, l) => n + l.share, 0) / whole, width: lane === undefined ? 1 : lanes[lane].share / whole,
-  }));
-  return groups.flatMap(({ blocks, places, left, width }) => blocks.map((b) => {
-    const place = places.get(b.id)!, tall = Math.max(3, y(b.to) - y(b.from) - 2), Tag = onOpen ? "button" : "div";
-    const when = `${clock(b.from)} to ${clock(b.to)}`;
+  const inLane = (lane: number | undefined, planned?: boolean) => seen.filter((b) => (lanes.length ? b.lane : undefined) === lane && (planned === undefined || Boolean(b.planned) === planned));
+  const groups = [
+    ...[false, true].map((planned) => ({ places: packed(inLane(undefined, planned)), blocks: inLane(undefined, planned), left: 0, width: 1 })),
+    ...lanes.map((lane, i) => ({ places: packed(inLane(i)), blocks: inLane(i), left: lanes.slice(0, i).reduce((n, l) => n + l.share, 0) / whole, width: lane.share / whole })),
+  ];
+  const done = inLane(undefined, false), asideOf = (b: GridBlock) => b.planned && b.lane === undefined && done.some((o) => o.to - o.from >= SLACK * 2 && o.from < b.to && o.to > b.from);
+  return groups.flatMap(({ blocks, places, left: start, width: share }) => blocks.map((b) => {
+    const place = places.get(b.id)!, tall = Math.max(b.planned ? 16 : 3, y(b.to) - y(b.from) - 2), Tag = onOpen ? "button" : "div";
+    const when = `${clock(b.from)} to ${clock(b.to)}`, aside = asideOf(b), left = aside ? 1 - ASIDE : start, width = aside ? ASIDE : share;
     return (
       <Tag key={b.id} {...(onOpen && { type: "button", onClick: (e) => onOpen(b, e.currentTarget) })} data-block="" aria-label={`${b.name}, ${when}${b.note ? `, ${b.note}` : ""}`} title={`${b.name}, ${when}`}
         {...stylex.props(s.block, b.planned && s.planned, onOpen && s.press, tall < 22 && s.slim, dyn.top(y(b.from)), dyn.tall(tall), dyn.across(`${(left + place.left * width) * 100}%`, `calc(${place.width * width * 100}% - 3px)`))}>
         {!b.planned && <span aria-hidden="true" {...stylex.props(s.wash, b.fill)} />}
         <span aria-hidden="true" {...stylex.props(s.edge, b.fill)} />
         {tall >= 13 && <span {...stylex.props(s.words)}>
-          <span {...stylex.props(s.line, s.name)}>{b.name}</span>
+          <span {...stylex.props(s.line, s.name, tall >= 52 && s.long)}>{b.name}</span>
           {b.note && <span {...stylex.props(s.line, s.note, tall < 34 && s.roomy)}>{b.note}</span>}
           {tall >= 52 && <span {...stylex.props(s.line, s.dim)}>{when}</span>}
           {tall >= 72 && b.detail && <span {...stylex.props(s.line, s.dim)}>{b.detail}</span>}
@@ -214,13 +225,17 @@ const s = stylex.create({
   words: { position: "relative", flex: "1 1 0%", minWidth: 0, display: { default: "flex", [tiny]: "none" }, flexWrap: { default: "wrap", [narrow]: "nowrap" }, flexDirection: { default: "row", [narrow]: "column" }, columnGap: space["--space-8"] },
   line: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   name: { flex: { default: "1 1 0%", [narrow]: "none" }, fontWeight: type["--weight-medium"], color: color["--text-1"] },
-  note: { flex: "none" },
+  long: { whiteSpace: { default: "nowrap", [narrow]: "normal" }, display: { default: "block", [narrow]: "-webkit-box" }, WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflowWrap: "anywhere" },
+  note: { flex: "none", color: color["--text-3"] },
   roomy: { display: { default: "block", [narrow]: "none" } },
-  dim: { flex: { default: "0 0 100%", [narrow]: "none" }, color: color["--text-3"] },
+  dim: { flex: "0 0 100%", display: { default: "block", [narrow]: "none" }, color: color["--text-3"] },
+  span: { flex: "none", color: color["--text-2"] },
   draft: {
-    position: "absolute", left: 1, right: 3, zIndex: 2, boxSizing: "border-box", marginTop: 1, paddingBlock: 1, paddingInline: space["--space-8"], borderRadius: radius["--radius-mark"], backgroundColor: color["--accent"],
-    color: color["--btn-primary-text"], fontWeight: type["--weight-medium"], lineHeight: "16px", overflow: "hidden", pointerEvents: "none",
+    position: "absolute", left: 1, right: 2, zIndex: 2, boxSizing: "border-box", marginTop: 1, paddingBlock: 2, paddingLeft: space["--space-8"], paddingRight: space["--space-4"], borderRadius: radius["--radius-mark"],
+    backgroundColor: color["--bg-card"], boxShadow: shadow["--shadow-pop"], lineHeight: "16px", overflow: "hidden", pointerEvents: "none",
   },
+  deep: { opacity: 0.4 },
+  plain: { backgroundColor: color["--accent"] },
   now: { position: "absolute", left: GUTTER, right: 0, height: 1, backgroundColor: color["--text-4"], pointerEvents: "none" },
   nowText: {
     position: "absolute", right: "100%", top: "50%", zIndex: 1, transform: "translateY(-50%)", marginRight: space["--space-4"], paddingInline: space["--space-4"], borderRadius: radius["--radius-mark"], backgroundColor: color["--text-1"],
