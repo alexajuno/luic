@@ -33,6 +33,16 @@ function caps(keys: string, top: boolean) {
 
 function fill(into: HTMLElement, text: string) {
   const lines = text.split("\n").map((line) => line.split(/\s{2,}/));
+  if (lines.every((line) => line.length === 3 && !line[0])) {
+    const led = make("div", cls(t.led));
+    for (const [, keys, words] of lines) {
+      const row = make("div", "");
+      row.append(caps(keys, false), ` ${words}`);
+      led.append(row);
+    }
+    into.replaceChildren(led);
+    return;
+  }
   if (lines.length === 1) {
     const [label, keys] = lines[0];
     into.replaceChildren(label, ...(keys ? [caps(keys, true)] : []));
@@ -68,7 +78,7 @@ export function showTip(el: HTMLElement) {
     box.style.left = `${at.right + 8}px`;
     return;
   }
-  const gap = side === "start" ? 5 : 8, fits = at.bottom + gap + box.offsetHeight <= innerHeight - 8;
+  const gap = Number(el.dataset.tipGap ?? (side === "start" ? 5 : 8)), fits = at.bottom + gap + box.offsetHeight <= innerHeight - 8;
   if (!fits && side === "below") box.className = look(raised, "above", false);
   box.style.top = `${fits ? at.bottom + gap : Math.max(8, at.top - gap - box.offsetHeight)}px`;
   box.style.left = within(side === "start" ? at.left : at.left + (at.width - box.offsetWidth) / 2, innerWidth - box.offsetWidth);
@@ -84,6 +94,8 @@ export function hideTip(fade = true) {
   box.classList.add(...cls(t.out).split(" "));
   setTimeout(() => box.remove(), 200);
 }
+
+export const tipShownFor = () => tipFor;
 
 export function installTooltips(): () => void {
   const over = (e: Event) => {
@@ -135,5 +147,6 @@ const t = stylex.create({
     color: color["--text-tip-key"], textAlign: "center",
   },
   then: { fontSize: 10, color: color["--text-tip-key"] },
+  led: { display: "flex", flexDirection: "column", gap: 6, whiteSpace: "nowrap" },
   rows: { display: "grid", gridTemplateColumns: "auto auto", rowGap: 6, columnGap: 12, alignItems: "center", fontWeight: 400, whiteSpace: "nowrap" },
 });

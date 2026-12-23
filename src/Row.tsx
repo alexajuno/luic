@@ -67,7 +67,7 @@ export type GroupHeadProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | 
 export function GroupHead({ folded, toggle, toggleTip, icon, label, count, add, addLabel = "Add", hook, toggleHook, ...rest }: GroupHeadProps) {
   return (
     <div data-ui="group-head" data-tip-raised="" {...rest} {...sx(hook, r.group)}>
-      <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} aria-expanded={!folded} onClick={toggle} {...sx(toggleHook, floor.button, r.toggle)}>
+      <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} data-tip-gap={toggleTip ? 12 : undefined} aria-expanded={!folded} onClick={toggle} {...sx(toggleHook, floor.button, r.toggle)}>
         {cloneElement(GLYPH.triangle, stylex.props(r.triangle, folded && r.triangleFolded))}
       </button>
       {icon}{label}<span {...stylex.props(r.count)}>{count}</span>

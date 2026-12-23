@@ -9,6 +9,7 @@ import { GLYPH } from "./icons";
 import { Kbd } from "./Kbd";
 import { keyOf } from "./keys";
 import { media } from "./media.stylex";
+import { sx } from "./sx";
 import { createStore, useStore } from "./store";
 import { color, radius, shadow, space, type } from "./tokens.stylex";
 
@@ -57,6 +58,8 @@ export interface MenuOptions {
   width?: number;
   maxHeight?: number;
   xstyle?: stylex.StyleXStyles;
+  listXstyle?: stylex.StyleXStyles;
+  hook?: string;
   empty?: string;
   items: (query: string) => MenuItem[] | Promise<MenuItem[]>;
   onEnter?: (typed: string) => void;
@@ -87,6 +90,7 @@ export function closeMenu() {
 }
 
 export const menuOpen = () => menus.get() !== null;
+export const closedByPress = () => justClosed;
 export const toggled = (anchor: Element | null) => anchor !== null && anchor === justClosed;
 
 type Keyboard = EventTarget & { boundingRect: DOMRect };
@@ -239,10 +243,10 @@ function MenuView({ o, layer }: { o: MenuOptions; layer?: stylex.StyleXStyles })
   );
 
   return (
-    <MenuBox ref={el} command={command} tabIndex={-1} xstyle={[o.width !== undefined && dyn.width(o.width), o.xstyle, layer]}>
+    <MenuBox ref={el} command={command} hook={o.hook} tabIndex={-1} xstyle={[o.width !== undefined && dyn.width(o.width), o.xstyle, layer]}>
       {head}
       <MenuList
-        xstyle={o.maxHeight !== undefined && dyn.tall(o.maxHeight)}
+        xstyle={[o.maxHeight !== undefined && dyn.tall(o.maxHeight), o.listXstyle]}
         onMouseMove={(e) => {
           const li = (e.target as Element).closest("li[data-i]") as HTMLElement | null;
           if (li && +li.dataset.i! !== at) setAt(+li.dataset.i!);
@@ -285,7 +289,7 @@ function PopView({ o, layer }: { o: MenuOptions; layer?: stylex.StyleXStyles }) 
   useLayoutEffect(() => { if (el.current) place(el.current, o); });
   usePlacedOnResize(el, o);
   useOpenBox(el);
-  return <MenuBox ref={el} tabIndex={-1} xstyle={[o.width !== undefined && dyn.width(o.width), o.xstyle, layer]}>{o.render!()}</MenuBox>;
+  return <MenuBox ref={el} hook={o.hook} tabIndex={-1} xstyle={[o.width !== undefined && dyn.width(o.width), o.xstyle, layer]}>{o.render!()}</MenuBox>;
 }
 
 function useOpenBox(el: RefObject<HTMLDivElement | null>) {
@@ -313,12 +317,12 @@ export function MenuHost({ xstyle }: { xstyle?: stylex.StyleXStyles }) {
 
 const Look = createContext(false);
 
-export type MenuBoxProps = Omit<HTMLAttributes<HTMLDivElement>, "style" | "className"> & { command?: boolean; xstyle?: stylex.StyleXStyles; ref?: Ref<HTMLDivElement> };
+export type MenuBoxProps = Omit<HTMLAttributes<HTMLDivElement>, "style" | "className"> & { command?: boolean; hook?: string; xstyle?: stylex.StyleXStyles; ref?: Ref<HTMLDivElement> };
 
-export function MenuBox({ command = false, xstyle, children, ...rest }: MenuBoxProps) {
+export function MenuBox({ command = false, hook, xstyle, children, ...rest }: MenuBoxProps) {
   return (
     <Look.Provider value={command}>
-      <div data-ui="menu" {...rest} {...stylex.props(s.box, command && s.commandBox, xstyle)}>{children}</div>
+      <div data-ui="menu" {...rest} {...sx(hook, s.box, command && s.commandBox, xstyle)}>{children}</div>
     </Look.Provider>
   );
 }
@@ -394,6 +398,14 @@ function MenuCheck({ on, checked }: { on: boolean; checked: boolean }) {
   );
 }
 
+export function MenuTick() {
+  return cloneElement(GLYPH.tick, stylex.props(s.tick));
+}
+
+export function MenuCap({ children }: { children: ReactNode }) {
+  return <Kbd xstyle={s.kbd}>{children}</Kbd>;
+}
+
 export function MenuKeys({ keys }: { keys: string[] }) {
   const command = useContext(Look);
   return <span {...stylex.props(s.keys)}>{keys.map((k, i) => <Kbd key={i} xstyle={command && s.kbd}>{k}</Kbd>)}</span>;
@@ -403,8 +415,8 @@ export function MenuFoot({ xstyle, children }: { xstyle?: stylex.StyleXStyles; c
   return <div {...stylex.props(s.foot, xstyle)}>{children}</div>;
 }
 
-export function MenuFootButton({ children, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "type">) {
-  return <button type="button" data-ui="menu-foot-button" {...rest} {...stylex.props(floor.button, s.footButton)}><Kbd xstyle={[s.kbd, s.footKbd]}>↵</Kbd>{children}</button>;
+export function MenuFootButton({ keys = "↵", children, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className" | "type"> & { keys?: string }) {
+  return <button type="button" data-ui="menu-foot-button" {...rest} {...stylex.props(floor.button, s.footButton)}>{keys && <Kbd xstyle={[s.kbd, s.footKbd]}>{keys}</Kbd>}{children}</button>;
 }
 
 const caret = stylex.keyframes({ "50%": { opacity: 0 } });
