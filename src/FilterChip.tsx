@@ -15,9 +15,10 @@ export type FilterChipProps = Omit<HTMLAttributes<HTMLSpanElement>, "className" 
   onRemove: () => void;
   search?: boolean;
   foreign?: boolean;
+  iconGap?: boolean;
 };
 
-export function FilterChip({ label, op, opTitle, onOp, icons, values, valuesTitle, onValues, onRemove, search, foreign, ...rest }: FilterChipProps) {
+export function FilterChip({ label, op, opTitle, onOp, icons, iconGap = true, values, valuesTitle, onValues, onRemove, search, foreign, ...rest }: FilterChipProps) {
   const cut = [s.cut, search && s.searchCut, foreign && s.foreignCut];
   const button = [s.part, s.button, cut, search && s.searchButton];
   const quiet = [button, s.quiet, search && s.searchQuiet, foreign && s.foreignButton];
@@ -26,7 +27,7 @@ export function FilterChip({ label, op, opTitle, onOp, icons, values, valuesTitl
       <span {...stylex.props(s.part, search && s.searchPart, foreign && s.foreignText)}>{label}</span>
       <button type="button" data-ui="filter-chip" title={opTitle} onClick={onOp} {...stylex.props(quiet)}>{op}</button>
       <button type="button" data-ui="filter-chip" title={valuesTitle} onClick={onValues}
-        {...stylex.props(button, s.values, foreign && s.foreignButton)}>{icons}<span {...stylex.props(s.text, icons ? s.afterIcon : null)}>{values}</span></button>
+        {...stylex.props(button, s.values, foreign && s.foreignButton)}>{icons}<span {...stylex.props(s.text, icons && iconGap ? s.afterIcon : null)}>{values}</span></button>
       <button type="button" data-ui="filter-chip" title="Remove filter" onClick={onRemove} {...stylex.props(quiet)}>{cloneElement(GLYPH.close, { width: 12, height: 12 })}</button>
     </span>
   );
