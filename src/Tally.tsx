@@ -22,7 +22,7 @@ export function Tally({ name, value, of, mark, over, under, dim, on, open, title
 const s = stylex.create({
   row: {
     boxSizing: "border-box", display: "flex", alignItems: "center", gap: space["--space-8"], width: "100%", minWidth: 0, height: 28, padding: `0 ${space["--space-8"]}`, borderWidth: 0, borderRadius: radius["--radius-control"],
-    fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], fontVariantNumeric: "tabular-nums", textAlign: "left", color: color["--text-2"], backgroundColor: "transparent",
+    fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], lineHeight: "normal", fontVariantNumeric: "tabular-nums", textAlign: "left", color: color["--text-2"], backgroundColor: "transparent",
   },
   press: { backgroundColor: { default: "transparent", ":hover": color["--bg-side-hover"] } },
   on: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] } },

@@ -27,7 +27,7 @@ const s = stylex.create({
     backgroundColor: color["--bg-card"],
     boxShadow: shadow["--shadow-card"],
   },
-  flush: { padding: 0, overflow: "hidden" },
+  flush: { padding: 0, overflow: "clip" },
   title: {
     marginTop: 0,
     marginInline: 0,

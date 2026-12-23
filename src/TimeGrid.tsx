@@ -117,23 +117,25 @@ export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, st
 
   return (
     <div data-ui="time-grid" role="group" aria-label={label} {...stylex.props(s.grid, xstyle)}>
-      <div {...stylex.props(s.heads)}>
-        {columns.map((c) => (
-          <div key={c.key} {...stylex.props(s.head, c.today && s.headOn)}>
-            {c.lanes ? c.lanes.map((lane) => <span key={lane.name} {...stylex.props(s.laneName, dyn.share(lane.share))}>{lane.name}</span>) : c.head ?? c.name}
-          </div>
-        ))}
-      </div>
-      {spare && (
-        <div {...stylex.props(s.heads, s.allDays)}>
-          {columns.map((c) => <div key={c.key} {...stylex.props(s.allDay)}>{c.allDay?.map((name) => <span key={name} title={name} {...stylex.props(s.dayLong)}>{name}</span>)}</div>)}
+      <div {...stylex.props(s.above)}>
+        <div {...stylex.props(s.heads)}>
+          {columns.map((c) => (
+            <div key={c.key} {...stylex.props(s.head, c.today && s.headOn)}>
+              {c.lanes ? c.lanes.map((lane) => <span key={lane.name} {...stylex.props(s.laneName, dyn.share(lane.share))}>{lane.name}</span>) : c.head ?? c.name}
+            </div>
+          ))}
         </div>
-      )}
+        {spare && (
+          <div {...stylex.props(s.heads, s.allDays)}>
+            {columns.map((c) => <div key={c.key} {...stylex.props(s.allDay)}>{c.allDay?.map((name) => <span key={name} title={name} {...stylex.props(s.dayLong)}>{name}</span>)}</div>)}
+          </div>
+        )}
+      </div>
       <div {...stylex.props(s.body, dyn.tall(y(last)))}>
         {hours.map((h) => (
           <span key={h} aria-hidden="true" {...stylex.props(s.rule, dyn.top(y(h * 60)))}>{!(now !== undefined && Math.abs(y(now) - y(h * 60)) < 14) && <span {...stylex.props(s.hour)}>{clock(h * 60)}</span>}</span>
         ))}
-        {now !== undefined && now >= first && now <= last && <span aria-hidden="true" {...stylex.props(s.now, dyn.top(y(now)))}><span {...stylex.props(s.nowText)}>{clock(now)}</span></span>}
+        {now !== undefined && now >= first && now <= last && <span aria-hidden="true" data-now="" {...stylex.props(s.now, dyn.top(y(now)))}><span {...stylex.props(s.nowText)}>{clock(now)}</span></span>}
         <div {...stylex.props(s.columns)}>
           {columns.map((c) => (
             <div key={c.key} role="group" aria-label={c.name} {...stylex.props(s.column)}
@@ -192,6 +194,7 @@ const tiny = "@container (max-width: 56px)";
 
 const s = stylex.create({
   grid: { fontFamily: type["--font"], fontSize: type["--font-size-xs"], fontVariantNumeric: "tabular-nums", color: color["--text-3"] },
+  above: { position: "sticky", top: 0, zIndex: 4, backgroundColor: color["--bg-card"] },
   heads: { display: "flex", paddingLeft: GUTTER, borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: color["--border-2"] },
   head: {
     flex: "1 1 0%", display: "flex", alignItems: "center", minWidth: 0, height: 36, paddingLeft: { default: space["--space-8"], [media.phone]: space["--space-4"] }, boxSizing: "border-box",

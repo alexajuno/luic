@@ -18,6 +18,7 @@ export type DateOptions = {
   current: string | null;
   kinds?: Kind[];
   time?: boolean;
+  needed?: boolean;
   set: (text: string | null) => unknown;
   onClose?: () => void;
 };
@@ -141,7 +142,7 @@ export function DatePick({ o, focus = true }: { o: Omit<DateOptions, "anchor">; 
         {kind === "year" && (
           <div {...stylex.props(s.year)}>{grid(3, [0, 1, 2, 3, 4, 5].map((n) => cell(String(today.getFullYear() + n), String(today.getFullYear() + n))))}</div>
         )}
-        {o.current && <button type="button" data-ui="date-pick" {...stylex.props(floor.button, s.clear)} onClick={() => pick(null)}>Remove date</button>}
+        {o.current && !o.needed && <button type="button" data-ui="date-pick" {...stylex.props(floor.button, s.clear)} onClick={() => pick(null)}>Remove date</button>}
       </div>
     </div>
   );
