@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Linear-style React components and tokens, shipped as StyleX source",
+  "license": "MIT",
   "type": "module",
   "sideEffects": ["*.css"],
   "files": ["src", "tsconfig.json"],

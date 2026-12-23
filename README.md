@@ -56,3 +56,7 @@ export function App() {
 ## See it
 
 `pnpm install`, then `pnpm dev` opens the gallery on http://127.0.0.1:8770: every part in each of its states, every icon and every token.
+
+## Licence
+
+MIT. The Inter font in `src/fonts` is under the SIL Open Font License, whose text is beside it.
