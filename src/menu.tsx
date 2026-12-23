@@ -412,6 +412,8 @@ const caret = stylex.keyframes({ "50%": { opacity: 0 } });
 const s = stylex.create({
   box: {
     position: "absolute",
+    top: 0,
+    left: 0,
     zIndex: 10,
     width: 264,
     paddingTop: 0,
