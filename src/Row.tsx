@@ -55,23 +55,25 @@ export type GroupHeadProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | 
   folded: boolean;
   toggle: (e: MouseEvent<HTMLButtonElement>) => void;
   toggleTip?: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   label: ReactNode;
   count: number;
+  end?: ReactNode;
   add?: () => void;
   addLabel?: string;
   hook?: string;
   toggleHook?: string;
 };
 
-export function GroupHead({ folded, toggle, toggleTip, icon, label, count, add, addLabel = "Add", hook, toggleHook, ...rest }: GroupHeadProps) {
+export function GroupHead({ folded, toggle, toggleTip, icon, label, count, end, add, addLabel = "Add", hook, toggleHook, ...rest }: GroupHeadProps) {
   return (
     <div data-ui="group-head" data-tip-raised="" {...rest} {...sx(hook, r.group)}>
       <button type="button" data-ui="group-toggle" aria-label={folded ? "Expand group" : "Collapse group"} title={toggleTip} data-tip-gap={toggleTip ? 12 : undefined} aria-expanded={!folded} onClick={toggle} {...sx(toggleHook, floor.button, r.toggle)}>
         {cloneElement(GLYPH.triangle, stylex.props(r.triangle, folded && r.triangleFolded))}
       </button>
       {icon}{label}<span {...stylex.props(r.count)}>{count}</span>
-      {add && <IconButton size="sm" xstyle={r.add} type="button" label={addLabel} onClick={add} icon={GLYPH.plus} />}
+      {end !== undefined && <span {...stylex.props(r.end)}>{end}</span>}
+      {add && <IconButton size="sm" xstyle={end === undefined && r.add} type="button" label={addLabel} onClick={add} icon={GLYPH.plus} />}
     </div>
   );
 }
@@ -156,6 +158,7 @@ const r = stylex.create({
     fontWeight: type["--weight-medium"],
   },
   count: { color: color["--text-3"], fontWeight: type["--weight-regular"] },
+  end: { marginLeft: "auto", fontVariantNumeric: "tabular-nums", color: color["--text-2"] },
   toggle: {
     boxSizing: "border-box",
     width: 20,

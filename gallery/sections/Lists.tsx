@@ -48,6 +48,7 @@ export function Lists() {
           ))}
         </TreeList>
         <GroupHead folded toggle={() => {}} icon={<StateIcon state="backlog" />} label="Backlog" count={12} />
+        <GroupHead folded toggle={() => {}} label="21 to 27 Dec" count={8} end="320k" />
         <Line name="card">
           <Row href="#rows" card><RowTitle>A card</RowTitle><RowDate>Dec 13</RowDate></Row>
           <Row href="#rows" card focus><RowTitle>In focus</RowTitle><RowDate>Dec 13</RowDate></Row>
