@@ -1,7 +1,7 @@
-import { type MouseEvent, useLayoutEffect, useRef } from "react";
+import { type MouseEvent, useLayoutEffect, useRef, useState } from "react";
 import {
-  Button, confirm, DatePick, datePicker, datePop, dayText, GLYPH, MenuBox, MenuFoot, MenuFootButton, type MenuItem, MenuItems, MenuList, openCommands, openMenu, openViewer, type Shortcut, StateIcon, tipOf, tipSample, Toast,
-  toast, toggled, useShortcuts,
+  Button, confirm, CreateCard, CreateChip, CreateForm, CreateHint, CreateNote, type CreateTab, CreateTitle, DatePick, datePicker, datePop, dayText, GLYPH, MenuBox, MenuFoot, MenuFootButton, type MenuItem, MenuItems, MenuList, openCommands, openMenu,
+  openViewer, OptionPicks, OptionRule, OptionsBox, optionsPop, OptionSwitch, type Shortcut, StateIcon, tipOf, tipSample, Toast, toast, toggled, useShortcuts,
 } from "../../src";
 import { Line, place, Section } from "../frame";
 
@@ -49,6 +49,12 @@ export function Menus() {
           <MenuBox command xstyle={place.still}><MenuList><MenuItems items={SHOWN} at={0} /></MenuList><MenuFoot><MenuFootButton>Open</MenuFootButton></MenuFoot></MenuBox>
         </Line>
       </Section>
+      <Section title="Create card">
+        <Line name="open"><Create /></Line>
+      </Section>
+      <Section title="Display options">
+        <Line name="box"><MenuBox xstyle={[optionsPop.box, place.still]}><Options /></MenuBox></Line>
+      </Section>
       <Section title="Date picker">
         <Line name="pick">
           <MenuBox xstyle={[datePop.box, place.still]}><DatePick focus={false} o={{ title: "Due date", current: `${dayText(new Date())}T20:00`, kinds: ["day"], time: true, set: () => {} }} /></MenuBox>
@@ -60,6 +66,37 @@ export function Menus() {
         <Line name="toast"><Toast text="Moved to Done" xstyle={place.still} /><Toast text="Issue deleted" action={{ label: "Undo", kbd: "Ctrl Z", run: () => {} }} xstyle={place.still} /></Line>
       </Section>
     </>
+  );
+}
+
+const TABS: CreateTab<"issue" | "project">[] = [{ key: "issue", name: "Issue", icon: GLYPH.circle }, { key: "project", name: "Project", icon: GLYPH.calendar }];
+
+function Create() {
+  const [open, setOpen] = useState(false), [tab, setTab] = useState<"issue" | "project">("issue"), [name, setName] = useState(""), [fault, setFault] = useState("");
+  const add = () => { if (!name.trim()) return setFault("Give it a name first."); setFault(""); setOpen(false); setName(""); toast(`Created ${name.trim()}`); };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Create new</Button>
+      <CreateCard open={open} label="Create new" tabs={TABS} tab={tab} onTab={setTab} onClose={() => setOpen(false)}>
+        <CreateForm onSubmit={add} fault={fault} foot={<Button type="submit" size="sm" variant="primary">Create {tab}</Button>}
+          chips={<><CreateChip icon={<StateIcon state="todo" />} title="Change the status" onClick={status}>Todo</CreateChip><CreateChip icon={GLYPH.clock}>10:00<CreateHint>1h</CreateHint></CreateChip></>}>
+          <CreateTitle key={tab} autoFocus aria-label="Name" placeholder={tab === "issue" ? "Issue title" : "Project name"} value={name} onChange={(e) => setName(e.target.value)} />
+          <CreateNote aria-label="Description" placeholder="Add description…" />
+        </CreateForm>
+      </CreateCard>
+    </>
+  );
+}
+
+function Options() {
+  const [shape, setShape] = useState<"list" | "board">("list"), [subs, setSubs] = useState(true), [empty, setEmpty] = useState(false);
+  return (
+    <OptionsBox onReset={() => { setShape("list"); setSubs(true); setEmpty(false); }}>
+      <OptionPicks label="Layout" value={shape} onPick={setShape} options={[{ key: "list", name: "List" }, { key: "board", name: "Board" }]} />
+      <OptionRule />
+      <OptionSwitch label="Show sub-issues" on={subs} change={setSubs} />
+      <OptionSwitch label="Show empty groups" on={empty} change={setEmpty} />
+    </OptionsBox>
   );
 }
 

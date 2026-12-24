@@ -4,13 +4,14 @@ import { floor } from "./floor";
 import { sx } from "./sx";
 import { color, radius, shadow } from "./tokens.stylex";
 
-export type ViewButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { hook?: string; xstyle?: stylex.StyleXStyles };
+export type ViewButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style"> & { on?: boolean; hook?: string; xstyle?: stylex.StyleXStyles };
 
-export function ViewButton({ hook, xstyle, ...rest }: ViewButtonProps) {
-  return <button type="button" data-ui="view-button" {...rest} {...sx(hook, floor.button, s.button, xstyle)} />;
+export function ViewButton({ on, hook, xstyle, ...rest }: ViewButtonProps) {
+  return <button type="button" data-ui="view-button" aria-pressed={on} {...rest} {...sx(hook, floor.button, s.button, on && s.on, xstyle)} />;
 }
 
 const s = stylex.create({
+  on: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] }, color: { default: color["--text-1"], ":hover": color["--text-1"] } },
   button: {
     position: "relative",
     width: 28,
