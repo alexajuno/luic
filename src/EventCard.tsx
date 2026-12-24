@@ -50,8 +50,8 @@ const s = stylex.create({
   card: { fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontVariantNumeric: "tabular-nums", color: color["--text-2"] },
   body: { display: "flex", flexDirection: "column", gap: space["--space-6"], paddingTop: space["--space-12"], paddingBottom: space["--space-10"], paddingInline: 14 },
   name: {
-    boxSizing: "border-box", width: "100%", height: 28, margin: 0, padding: 0, borderWidth: 0, outlineStyle: "none", backgroundColor: "transparent", fontFamily: type["--font"], fontSize: 15, fontWeight: type["--weight-medium"], lineHeight: "28px",
-    letterSpacing: "-0.01em", textOverflow: "ellipsis", color: color["--text-1"], "::placeholder": { color: color["--text-4"] },
+    boxSizing: "border-box", width: "100%", height: 24, margin: 0, padding: 0, borderWidth: 0, outlineStyle: "none", backgroundColor: "transparent", fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-medium"], lineHeight: "24px",
+    textOverflow: "ellipsis", color: color["--text-1"], "::placeholder": { color: color["--text-4"] },
   },
   line: { display: "flex", alignItems: "center", minHeight: 24, minWidth: 0, lineHeight: "24px" },
   icon: { flex: "none", display: "grid", marginRight: space["--space-8"], color: color["--text-4"] },
