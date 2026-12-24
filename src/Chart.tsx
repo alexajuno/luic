@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { type PointerEvent, type ReactNode, useState } from "react";
+import { media } from "./media.stylex";
 import { color, motion, radius, shadow, space, type } from "./tokens.stylex";
 
 export type Series = { key: string; name: string; fill: stylex.StyleXStyles };
@@ -15,6 +16,7 @@ export type BarChartProps = {
   picked?: string | null;
   onPick?: (key: string) => void;
   only?: string | null;
+  wide?: boolean;
   xstyle?: stylex.StyleXStyles;
 };
 
@@ -24,7 +26,7 @@ export function niceStep(max: number, lines = 6) {
   return unit * ([1, 2, 5].find((n) => n * unit >= rough) ?? 10);
 }
 
-export function BarChart({ label, series, bars, height = 220, step, format = String, picked, onPick, only, xstyle }: BarChartProps) {
+export function BarChart({ label, series, bars, height = 220, step, format = String, picked, onPick, only, wide, xstyle }: BarChartProps) {
   const [at, setAt] = useState<string | null>(null);
   const sum = (bar: ChartBar) => series.reduce((n, one) => n + (bar.values[one.key] ?? 0), 0);
   const most = Math.max(0, ...bars.map(sum)), each = step ?? niceStep(most), top = Math.max(each, Math.ceil(most / each - 1e-9) * each);
@@ -45,8 +47,8 @@ export function BarChart({ label, series, bars, height = 220, step, format = Str
                 aria-label={`${name}: ${shown.map((one) => `${one.name} ${format(bar.values[one.key])}`).join(", ") || "nothing"}`}
                 onMouseEnter={() => setAt(bar.key)} onMouseLeave={() => setAt(null)} onFocus={() => setAt(bar.key)} onBlur={() => setAt(null)}
                 {...stylex.props(s.column, onPick && s.press)}>
-                <span {...stylex.props(s.bar, (at ?? picked) !== null && (at ?? picked) !== undefined && (at ?? picked) !== bar.key && s.quiet)}>
-                  {shown.map((one) => <span key={one.key} {...stylex.props(s.part, one.fill, only !== null && only !== undefined && only !== one.key && s.quiet, dyn.tall(share(bar.values[one.key])))} />)}
+                <span {...stylex.props(s.bar, wide && s.wide, (at ?? picked) !== null && (at ?? picked) !== undefined && (at ?? picked) !== bar.key && s.quiet)}>
+                  {shown.map((one) => <span key={one.key} {...stylex.props(s.part, wide && s.capped, one.fill, only !== null && only !== undefined && only !== one.key && s.quiet, dyn.tall(share(bar.values[one.key])))} />)}
                 </span>
                 {at === bar.key && shown.length > 0 && (
                   <span {...stylex.props(s.card, i < bars.length / 2 ? s.after : s.before)}>
@@ -61,7 +63,7 @@ export function BarChart({ label, series, bars, height = 220, step, format = Str
           })}
         </div>
       </div>
-      <div aria-hidden="true" {...stylex.props(s.labels)}>{bars.map((bar) => <span key={bar.key} {...stylex.props(s.label, bar.key === (at ?? picked) && s.labelOn)}>{bar.label}</span>)}</div>
+      <div aria-hidden="true" {...stylex.props(s.labels)}>{bars.map((bar) => <span key={bar.key} {...stylex.props(s.label, typeof bar.label === "number" && s.number, bar.key === (at ?? picked) && s.labelOn)}>{bar.label}</span>)}</div>
     </div>
   );
 }
@@ -151,10 +153,13 @@ const s = stylex.create({
   },
   press: { cursor: "pointer" },
   bar: { display: "flex", flexDirection: "column-reverse", width: 10, height: "100%", transitionProperty: "opacity", transitionDuration: motion["--duration-quick"] },
-  part: { flex: "none", boxSizing: "border-box", minHeight: 2, paddingTop: 1, backgroundClip: "content-box", transitionProperty: "opacity", transitionDuration: motion["--duration-quick"] },
+  wide: { width: "72%", maxWidth: 72 },
+  capped: { borderTopLeftRadius: { default: 0, ":last-child": radius["--radius-mark"] }, borderTopRightRadius: { default: 0, ":last-child": radius["--radius-mark"] } },
+  part: { flex: "none", boxSizing: "border-box", minHeight: 2, paddingTop: 1, backgroundClip: "content-box", transitionProperty: { default: "opacity, height", [media.still]: "opacity" }, transitionDuration: `${motion["--duration-quick"]}, ${motion["--duration-move"]}`, transitionTimingFunction: motion["--ease-glide"] },
   quiet: { opacity: 0.35 },
   labels: { display: "flex", marginRight: SCALE, paddingTop: space["--space-8"] },
   label: { flex: "1 1 0%", minWidth: 0, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  number: { display: "flex", justifyContent: "center", overflow: "visible" },
   labelOn: { color: color["--text-1"] },
   card: {
     position: "absolute",

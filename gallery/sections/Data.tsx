@@ -23,6 +23,7 @@ export function Data() {
     <Section title="Data">
       <div {...stylex.props(s.grid)}>
         <Card title="Issues by assignee" xstyle={s.wide}><BarChart label="Issues by assignee" series={SERIES} bars={BARS} picked={picked} onPick={pick} /></Card>
+        <Card title="Wide columns" xstyle={s.wide}><BarChart wide label="Issues by assignee, wide" series={SERIES} bars={BARS} /></Card>
         <Card title="Cycle 42" xstyle={s.wide}>
           <LineChart label="Cycle 42" names={DAYS} ticks={[{ at: 0, label: "3 Mar" }, { at: 7, label: "10 Mar" }, { at: 14, label: "17 Mar" }]} lines={[
             { key: "scope", name: "Scope", ink: ink.scope, values: SCOPE }, { key: "target", name: "Target", ink: ink.done, values: DAYS.map((_, i) => Math.round((24 * i) / 1.4) / 10), dashed: true },
