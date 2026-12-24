@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
+import { media } from "./media.stylex";
 import { color, motion, space, type } from "./tokens.stylex";
 
 type Look = { xstyle?: stylex.StyleXStyles };
@@ -31,7 +32,7 @@ const s = stylex.create({
   cell: {
     height: 38,
     paddingBlock: 0,
-    paddingInline: space["--space-16"],
+    paddingInline: { default: space["--space-16"], [media.phone]: space["--space-8"] },
     borderTopWidth: { default: 1, ":is(thead *)": 0 },
     borderTopStyle: "solid",
     borderTopColor: color["--hairline"],
