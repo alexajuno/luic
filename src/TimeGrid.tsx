@@ -1,9 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { media } from "./media.stylex";
-import { color, radius, shadow, space, type } from "./tokens.stylex";
+import { color, motion, radius, shadow, space, type } from "./tokens.stylex";
 
-export type GridBlock = { id: string; from: number; to: number; name: string; note?: string; detail?: string; fill?: stylex.StyleXStyles; planned?: boolean; lane?: number };
+export type GridBlock = { id: string; from: number; to: number; name: string; note?: string; detail?: string; fill?: stylex.StyleXStyles; planned?: boolean; hidden?: boolean; lane?: number };
 export type GridLane = { name: string; share: number };
 export type GridColumn = { key: string; name: string; head?: ReactNode; today?: boolean; lanes?: GridLane[]; allDay?: string[]; blocks: GridBlock[] };
 export type GridSpan = { column: string; from: number; to: number };
@@ -14,6 +14,8 @@ export type TimeGridProps = {
   first?: number;
   last?: number;
   hour?: number;
+  fit?: boolean;
+  turn?: number;
   step?: number;
   now?: number;
   draft?: (GridSpan & { name?: string; fill?: stylex.StyleXStyles }) | null;
@@ -54,17 +56,28 @@ export function packed(blocks: GridBlock[]) {
 }
 
 
-const TAP = 60;
+const TAP = 60, PAD = 10, SLIDE = 28;
 
-export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, step = 15, now, draft, onDraft, onOpen, xstyle }: TimeGridProps) {
+export function TimeGrid({ label, columns, first = 0, last = 1440, hour: least = 40, fit, turn = 0, step = 15, now, draft, onDraft, onOpen, xstyle }: TimeGridProps) {
   const [pull, setPull] = useState<GridSpan | null>(null);
   const press = useRef<{ column: string; y: number; minute: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
+  const root = useRef<HTMLDivElement>(null), above = useRef<HTMLDivElement>(null), [room, setRoom] = useState(0);
+  const hour = fit ? Math.max(least, Math.floor((room / (last - first)) * 6000) / 100) : least;
   const hours = Array.from({ length: Math.floor(last / 60) - Math.ceil(first / 60) + 1 }, (_, i) => Math.ceil(first / 60) + i);
   const y = (minute: number) => ((Math.max(first, Math.min(last, minute)) - first) / 60) * hour;
   const spare = columns.some((c) => c.allDay?.length);
   const shown = pull ?? draft ?? null;
 
+  useLayoutEffect(() => {
+    if (!fit) return;
+    const measure = () => setRoom(root.current!.clientHeight - above.current!.offsetHeight - PAD * 2);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(root.current!);
+    seen.observe(above.current!);
+    return () => seen.disconnect();
+  }, [fit]);
   useEffect(() => {
     if (!pull) return;
     const onKey = (e: KeyboardEvent) => {
@@ -116,18 +129,18 @@ export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, st
   }
 
   return (
-    <div data-ui="time-grid" role="group" aria-label={label} {...stylex.props(s.grid, xstyle)}>
-      <div {...stylex.props(s.above)}>
+    <div ref={root} data-ui="time-grid" role="group" aria-label={label} {...stylex.props(s.grid, fit && s.fit, dyn.turn(`${turn * SLIDE}px`), xstyle)}>
+      <div ref={above} {...stylex.props(s.above)}>
         <div {...stylex.props(s.heads)}>
           {columns.map((c) => (
-            <div key={c.key} {...stylex.props(s.head, c.today && s.headOn)}>
+            <div key={c.key} {...stylex.props(s.head, s.enters, c.today && s.headOn)}>
               {c.lanes ? c.lanes.map((lane) => <span key={lane.name} {...stylex.props(s.laneName, dyn.share(lane.share))}>{lane.name}</span>) : c.head ?? c.name}
             </div>
           ))}
         </div>
         {spare && (
           <div {...stylex.props(s.heads, s.allDays)}>
-            {columns.map((c) => <div key={c.key} {...stylex.props(s.allDay)}>{c.allDay?.map((name) => <span key={name} title={name} {...stylex.props(s.dayLong)}>{name}</span>)}</div>)}
+            {columns.map((c) => <div key={c.key} {...stylex.props(s.allDay, s.enters)}>{c.allDay?.map((name) => <span key={name} title={name} {...stylex.props(s.dayLong)}>{name}</span>)}</div>)}
           </div>
         )}
       </div>
@@ -138,7 +151,7 @@ export function TimeGrid({ label, columns, first = 0, last = 1440, hour = 40, st
         {now !== undefined && now >= first && now <= last && <span aria-hidden="true" data-now="" {...stylex.props(s.now, dyn.top(y(now)))}><span {...stylex.props(s.nowText)}>{clock(now)}</span></span>}
         <div {...stylex.props(s.columns)}>
           {columns.map((c) => (
-            <div key={c.key} role="group" aria-label={c.name} {...stylex.props(s.column)}
+            <div key={c.key} role="group" aria-label={c.name} {...stylex.props(s.column, s.enters)}
               onPointerDown={(e) => down(e, c.key)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = null; setPull(null); }}>
               <Blocks column={c} first={first} last={last} hour={hour} y={y} onOpen={onOpen && ((block, at) => { if (!dragged.current) onOpen(block, c, at); })} />
               {c.today && now !== undefined && now >= first && now <= last && <span aria-hidden="true" {...stylex.props(s.nowHere, dyn.top(y(now)))} />}
@@ -173,8 +186,8 @@ function Blocks({ column, first, last, y, onOpen }: BlocksProps) {
     const place = places.get(b.id)!, tall = Math.max(b.planned ? 16 : 3, y(b.to) - y(b.from) - 2), Tag = onOpen ? "button" : "div";
     const when = `${clock(b.from)} to ${clock(b.to)}`, aside = asideOf(b), left = aside ? 1 - ASIDE : start, width = aside ? ASIDE : share;
     return (
-      <Tag key={b.id} {...(onOpen && { type: "button", onClick: (e) => onOpen(b, e.currentTarget) })} data-block="" aria-label={`${b.name}, ${when}${b.note ? `, ${b.note}` : ""}`} title={`${b.name}, ${when}`}
-        {...stylex.props(s.block, b.planned && s.planned, onOpen && s.press, tall < 22 && s.slim, dyn.top(y(b.from)), dyn.tall(tall), dyn.across(`${(left + place.left * width) * 100}%`, `calc(${place.width * width * 100}% - 3px)`))}>
+      <Tag key={b.id} {...(onOpen && { type: "button", onClick: (e) => onOpen(b, e.currentTarget) })} data-block="" aria-hidden={b.hidden || undefined} tabIndex={b.hidden ? -1 : undefined} aria-label={`${b.name}, ${when}${b.note ? `, ${b.note}` : ""}`} title={`${b.name}, ${when}`}
+        {...stylex.props(s.block, b.planned && s.planned, onOpen && s.press, b.hidden && s.hidden, tall < 22 && s.slim, dyn.top(y(b.from)), dyn.tall(tall), dyn.across(`${(left + place.left * width) * 100}%`, `calc(${place.width * width * 100}% - 3px)`))}>
         {!b.planned && <span aria-hidden="true" {...stylex.props(s.wash, b.fill)} />}
         <span aria-hidden="true" {...stylex.props(s.edge, b.fill)} />
         {tall >= 13 && <span {...stylex.props(s.words)}>
@@ -192,9 +205,15 @@ const GUTTER = { default: "52px", [media.phone]: "46px" };
 const narrow = "@container (max-width: 179px)";
 const tiny = "@container (max-width: 56px)";
 
+const enters = stylex.keyframes({ from: { opacity: 0, translate: "var(--grid-turn) 0" } });
+const pops = stylex.keyframes({ from: { opacity: 0, scale: 0.96 } });
+
 const s = stylex.create({
-  grid: { fontFamily: type["--font"], fontSize: type["--font-size-xs"], fontVariantNumeric: "tabular-nums", color: color["--text-3"] },
-  above: { position: "sticky", top: 0, zIndex: 4, backgroundColor: color["--bg-card"] },
+  grid: { "--grid-fill": color["--bg-card"], fontFamily: type["--font"], fontSize: type["--font-size-xs"], fontVariantNumeric: "tabular-nums", color: color["--text-3"] },
+  fit: { "--grid-fill": color["--bg-panel"], boxSizing: "border-box", height: "100%", overflowX: "hidden", overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: `${color["--scrollbar"]} transparent` },
+  enters: { animationName: { default: enters, [media.still]: "none" }, animationDuration: "0.28s", animationTimingFunction: motion["--ease-glide"], animationFillMode: "backwards" },
+  hidden: { opacity: 0, scale: 0.98, pointerEvents: "none" },
+  above: { position: "sticky", top: 0, zIndex: 4, backgroundColor: "var(--grid-fill)" },
   heads: { display: "flex", paddingLeft: GUTTER, borderBottomWidth: 1, borderBottomStyle: "solid", borderBottomColor: color["--border-2"] },
   head: {
     flex: "1 1 0%", display: "flex", alignItems: "center", minWidth: 0, height: 36, paddingLeft: { default: space["--space-8"], [media.phone]: space["--space-4"] }, boxSizing: "border-box",
@@ -217,8 +236,9 @@ const s = stylex.create({
   },
   block: {
     position: "absolute", display: "flex", alignItems: "flex-start", boxSizing: "border-box", marginTop: 1, marginLeft: 1, padding: `2px ${space["--space-4"]} 2px ${space["--space-8"]}`, borderWidth: 0, borderStyle: "solid", borderColor: color["--text-5"], borderRadius: radius["--radius-mark"],
-    backgroundColor: color["--bg-card"], font: "inherit", lineHeight: "16px", textAlign: "left", color: color["--text-2"], overflow: "hidden", cursor: "default",
+    backgroundColor: "var(--grid-fill)", font: "inherit", lineHeight: "16px", textAlign: "left", color: color["--text-2"], overflow: "hidden", cursor: "default",
     outlineStyle: { default: "none", ":focus-visible": "solid" }, outlineWidth: 1, outlineColor: color["--accent"],
+    transitionProperty: { default: "opacity, scale, filter", [media.still]: "none" }, transitionDuration: motion["--duration-move"], transitionTimingFunction: motion["--ease-glide"],
   },
   planned: { borderWidth: 1 },
   press: { cursor: "pointer", filter: { default: "none", ":hover": "brightness(1.12)" } },
@@ -235,7 +255,8 @@ const s = stylex.create({
   span: { flex: "none", color: color["--text-2"] },
   draft: {
     position: "absolute", left: 1, right: 2, zIndex: 2, boxSizing: "border-box", marginTop: 1, paddingBlock: 2, paddingLeft: space["--space-8"], paddingRight: space["--space-4"], borderRadius: radius["--radius-mark"],
-    backgroundColor: color["--bg-card"], boxShadow: shadow["--shadow-pop"], lineHeight: "16px", overflow: "hidden", pointerEvents: "none",
+    backgroundColor: "var(--grid-fill)", boxShadow: shadow["--shadow-pop"], lineHeight: "16px", overflow: "hidden", pointerEvents: "none",
+    animationName: { default: pops, [media.still]: "none" }, animationDuration: motion["--duration-state"], animationTimingFunction: motion["--ease-glide"],
   },
   deep: { opacity: 0.4 },
   plain: { backgroundColor: color["--accent"] },
@@ -248,6 +269,7 @@ const s = stylex.create({
 });
 
 const dyn = stylex.create({
+  turn: (v: string) => ({ "--grid-turn": v }),
   top: (v: number) => ({ top: v }),
   tall: (v: number) => ({ height: v }),
   share: (v: number) => ({ flexGrow: v, flexShrink: 1, flexBasis: 0 }),

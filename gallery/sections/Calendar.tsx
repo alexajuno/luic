@@ -80,8 +80,8 @@ export function Calendar() {
       </div>
       <Card flush><TimeGrid label="A week" columns={columns} first={360} last={1380} hour={36} now={735} draft={draft && { ...draft, fill: fills[draft.kind] }} onDraft={create} onOpen={(b) => toast(`Opened ${b.name}`)} /></Card>
       <Card flush xstyle={s.day}><MonthGrid label="A month" heads={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} days={month} onOpen={(d) => toast(`Opened ${d.name}`)} /></Card>
-      <Card flush xstyle={s.day}>
-        <TimeGrid label="A day" first={480} last={1080} hour={44} columns={[{
+      <Card flush xstyle={[s.day, s.filled]}>
+        <TimeGrid fit label="A day" first={480} last={1080} hour={36} columns={[{
           key: "day", name: "A day", lanes: [{ name: "Laptop", share: 3 }, { name: "Phone", share: 2 }],
           blocks: [
             { ...block([540, 720, "Release notes", "work"], 0), lane: 0, detail: "then the importer" }, { ...block([600, 640, "Messages", "rest"], 1), lane: 1 },
@@ -95,6 +95,7 @@ export function Calendar() {
 
 const s = stylex.create({
   day: { marginTop: space["--space-12"] },
+  filled: { height: 480 },
   cards: { display: "flex", flexWrap: "wrap", gap: space["--space-16"], marginBottom: space["--space-16"] },
   still: { position: "static" },
   kind: { display: "inline-flex", alignItems: "center", gap: space["--space-6"], paddingInline: space["--space-6"], fontSize: type["--font-size-xs"], fontWeight: type["--weight-medium"], color: color["--text-1"] },
