@@ -11,7 +11,7 @@ import { keyOf } from "./keys";
 import { media } from "./media.stylex";
 import { sx } from "./sx";
 import { createStore, useStore } from "./store";
-import { color, radius, shadow, space, type } from "./tokens.stylex";
+import { color, motion, radius, shadow, space, type } from "./tokens.stylex";
 
 export interface MenuItem {
   label: string;
@@ -419,10 +419,12 @@ export function MenuFootButton({ keys = "↵", children, ...rest }: Omit<ButtonH
   return <button type="button" data-ui="menu-foot-button" {...rest} {...stylex.props(floor.button, s.footButton)}>{keys && <Kbd xstyle={[s.kbd, s.footKbd]}>{keys}</Kbd>}{children}</button>;
 }
 
+const opens = stylex.keyframes({ from: { opacity: 0, scale: 0.97 } });
 const caret = stylex.keyframes({ "50%": { opacity: 0 } });
 
 const s = stylex.create({
   box: {
+    transformOrigin: "50% 0", animationName: { default: opens, [media.still]: "none" }, animationDuration: "0.14s", animationTimingFunction: motion["--ease-glide"],
     position: "absolute",
     top: 0,
     left: 0,

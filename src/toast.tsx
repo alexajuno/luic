@@ -3,7 +3,7 @@ import { type Ref, useEffect, useLayoutEffect, useRef } from "react";
 import { floor } from "./floor";
 import { Kbd } from "./Kbd";
 import { inField, pressed } from "./keys";
-import { media } from "./media.stylex";
+import { ease, media } from "./media.stylex";
 import { createStore, useStore } from "./store";
 import { color, part, radius, shadow, space, type } from "./tokens.stylex";
 
@@ -67,8 +67,11 @@ export function Toast({ text, action: act, xstyle, ref }: { text: string; action
   );
 }
 
+const rises = stylex.keyframes({ from: { opacity: 0, translate: "0 8px" } });
+
 const s = stylex.create({
   toast: {
+    animationName: { default: rises, [media.still]: "none" }, animationDuration: "0.24s", animationTimingFunction: ease.spring,
     position: "fixed",
     right: { default: 16, [media.phone]: 8 },
     left: { default: null, [media.phone]: 8 },
