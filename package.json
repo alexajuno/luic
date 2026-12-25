@@ -12,7 +12,8 @@
     "./tokens.stylex": "./src/tokens.stylex.ts",
     "./media.stylex": "./src/media.stylex.ts",
     "./theme": "./src/theme.ts",
-    "./luic.css": "./src/luic.css"
+    "./luic.css": "./src/luic.css",
+    "./apps.css": "./src/apps.css"
   },
   "scripts": {
     "dev": "vite gallery --config vite.config.ts --host 127.0.0.1 --port 8770 --strictPort",

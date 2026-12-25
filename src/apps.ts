@@ -14,6 +14,14 @@ function kept<T>(store: Storage, key: string): T[] {
   }
 }
 
+function settle(but?: string) {
+  for (const motion of document.getAnimations()) {
+    const effect = motion.effect as KeyframeEffect | null;
+    if (effect?.pseudoElement?.startsWith("::view-transition") || (but && effect?.target?.closest(but)) || effect?.getComputedTiming().endTime === Infinity) continue;
+    motion.finish();
+  }
+}
+
 export function createApps(self: SwitchApp) {
   const known = kept<SwitchApp>(localStorage, LIST), list = createStore(known.some((app) => app.name === self.name) ? known : [self]);
   const trail = () => kept<Left>(sessionStorage, LEFT).filter((left) => left.name !== self.name);
@@ -23,6 +31,11 @@ export function createApps(self: SwitchApp) {
   return {
     list,
     go,
+    whole(but?: string) {
+      if (document.documentElement.dataset.whole !== undefined) return;
+      settle(but);
+      document.documentElement.dataset.whole = "";
+    },
     take(apps: SwitchApp[]) {
       const next = JSON.stringify(apps);
       if (next === JSON.stringify(list.get())) return;

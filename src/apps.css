@@ -1,0 +1,16 @@
+@view-transition { navigation: auto; types: app; }
+
+:root:active-view-transition-type(app)::view-transition-group(*) { animation: none; }
+:root:active-view-transition-type(app)::view-transition-old(*),
+:root:active-view-transition-type(app)::view-transition-new(*) { mix-blend-mode: normal; animation: app-in 0.12s ease both; }
+:root:active-view-transition-type(app)::view-transition-old(root) { animation-name: app-stay; }
+:root:active-view-transition-type(app)::view-transition-old(*):only-child { animation-name: app-out; }
+
+:root:not([data-whole]):active-view-transition-type(app)::view-transition-old(*),
+:root:not([data-whole]):active-view-transition-type(app)::view-transition-old(*):only-child { animation: app-stay 1s both; }
+:root:not([data-whole]):active-view-transition-type(app)::view-transition-new(*) { animation: app-wait 1s both; }
+
+@keyframes app-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes app-stay { from, to { opacity: 1; } }
+@keyframes app-wait { from, to { opacity: 0; } }
