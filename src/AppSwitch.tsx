@@ -1,42 +1,54 @@
 import * as stylex from "@stylexjs/stylex";
-import { color, motion, radius, space } from "./tokens.stylex";
+import { cloneElement, useState } from "react";
+import { floor } from "./floor";
+import { GLYPH } from "./icons";
+import { openMenu, toggled } from "./menu";
+import { color, motion, radius } from "./tokens.stylex";
 
-export type SwitchApp = { name: string; href: string; mark: string; title?: string };
-export type AppSwitchProps = { apps: SwitchApp[]; at: string; xstyle?: stylex.StyleXStyles };
+export type SwitchApp = { name: string; href: string; mark: string };
+export type AppSwitchProps = { apps: SwitchApp[]; at: string; title?: string; onPick: (app: SwitchApp) => void; xstyle?: stylex.StyleXStyles };
 
-export function AppSwitch({ apps, at, xstyle }: AppSwitchProps) {
+export function AppSwitch({ apps, at, title = "Switch app", onPick, xstyle }: AppSwitchProps) {
+  const [open, setOpen] = useState(false), here = apps.find((app) => app.name === at);
+  const show = (anchor: Element) => {
+    setOpen(true);
+    openMenu({
+      anchor, width: 208, onClose: () => setOpen(false),
+      items: () => apps.map((app, i) => ({ label: app.name, icon: <AppMark src={app.mark} />, current: app === here, num: i + 1, hint: i + 1, run: () => { if (app !== here) onPick(app); } })),
+    });
+  };
   return (
-    <nav aria-label="Apps" data-ui="app-switch" {...stylex.props(s.apps, xstyle)}>
-      {apps.map((app) => {
-        const here = app.name === at;
-        return (
-          <a key={app.name} href={app.href} aria-label={app.name} aria-current={here ? "true" : undefined} title={app.title ?? app.name} data-tip-side="right"
-            onClick={here ? (e) => e.preventDefault() : undefined} {...stylex.props(stylex.defaultMarker(), s.app, here && s.here)}>
-            <AppMark src={app.mark} dim={!here} />
-          </a>
-        );
-      })}
-    </nav>
+    <button type="button" data-ui="app-switch" data-tip-side="right" aria-label={`${at}, switch app`} aria-haspopup="menu" aria-expanded={open} title={title}
+      onClick={(e) => { if (!e.detail || !toggled(e.currentTarget)) show(e.currentTarget); }} {...stylex.props(floor.button, s.button, open && s.open, xstyle)}>
+      {here && <AppMark src={here.mark} size={24} />}
+      {cloneElement(GLYPH.down, stylex.props(s.arrow))}
+    </button>
   );
 }
 
-export function AppMark({ src, dim, size = 18 }: { src: string; dim?: boolean; size?: number }) {
-  return <img src={src} alt="" width={size} height={size} draggable={false} {...stylex.props(s.mark, dim && s.dim)} />;
+export function AppMark({ src, size = 18 }: { src: string; size?: number }) {
+  return <img src={src} alt="" width={size} height={size} draggable={false} {...stylex.props(s.mark)} />;
 }
 
 const s = stylex.create({
-  apps: { display: "flex", flexDirection: "column", flex: "none", gap: space["--space-4"] },
-  app: {
-    display: "grid",
-    placeItems: "center",
-    width: 28,
-    height: 28,
+  button: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    flex: "none",
+    gap: 0,
+    width: 38,
+    height: 32,
+    padding: 4,
+    paddingRight: 0,
+    borderWidth: 0,
     borderRadius: radius["--radius-field"],
+    color: color["--text-3"],
     backgroundColor: { default: "transparent", ":hover": color["--bg-side-hover"] },
     transitionProperty: "background-color",
     transitionDuration: motion["--duration-quick"],
   },
-  here: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] }, cursor: "default" },
-  mark: { display: "block", transitionProperty: "opacity, filter", transitionDuration: motion["--duration-quick"] },
-  dim: { opacity: { default: 0.5, [stylex.when.ancestor(":hover")]: 1 }, filter: { default: "grayscale(1)", [stylex.when.ancestor(":hover")]: "none" } },
+  open: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] } },
+  arrow: { flex: "none", width: 10, height: 10 },
+  mark: { display: "block", flex: "none" },
 });

@@ -49,9 +49,9 @@ export function Pages() {
       </Section>
       <Section title="Apps">
         <div {...stylex.props(s.apps)}>
-          <AppSwitch at="First" apps={[{ name: "First", href: "#apps", mark: ROUND }, { name: "Second", href: "#apps", mark: SQUARE }]} />
+          <AppSwitch at="First" onPick={() => {}} apps={[{ name: "First", href: "#apps", mark: ROUND }, { name: "Second", href: "#apps", mark: SQUARE }]} />
           <AppMark src={ROUND} size={32} />
-          <AppMark src={SQUARE} size={32} dim />
+          <AppMark src={SQUARE} size={32} />
         </div>
       </Section>
     </>
