@@ -25,7 +25,8 @@ function settle(but?: string) {
 export function createApps(self: SwitchApp) {
   const known = kept<SwitchApp>(localStorage, LIST), list = createStore(known.some((app) => app.name === self.name) ? known : [self]);
   const trail = () => kept<Left>(sessionStorage, LEFT).filter((left) => left.name !== self.name);
-  const leave = () => sessionStorage.setItem(LEFT, JSON.stringify([{ name: self.name, href: location.href }, ...trail()]));
+  const elsewhere = () => list.get().some((app) => app.href.length > self.href.length && location.pathname.startsWith(app.href));
+  const leave = () => { if (!elsewhere()) sessionStorage.setItem(LEFT, JSON.stringify([{ name: self.name, href: location.href }, ...trail()])); };
   addEventListener("pagehide", leave);
   const go = (app: SwitchApp) => location.assign(trail().find((left) => left.name === app.name)?.href ?? app.href);
   return {
