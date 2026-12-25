@@ -15,7 +15,7 @@ export function AppSwitch({ apps, at, title = "Switch app", size = 24, onPick, m
   const show = (anchor: Element) => {
     setOpen(true);
     openMenu({
-      anchor, width: 208, onClose: () => setOpen(false),
+      anchor, onClose: () => setOpen(false),
       items: () => [
         ...apps.map((app, i) => ({ group: 0, label: app.name, icon: <AppMark src={app.mark} />, current: app === here, num: i + 1, hint: i + 1, run: () => { if (app !== here) onPick(app); } })),
         ...more.map((item) => ({ group: 1, ...item })),
