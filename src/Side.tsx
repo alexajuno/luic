@@ -131,7 +131,7 @@ const s = stylex.create({
     bottom: space["--space-12"],
     left: 3,
     width: 1,
-    backgroundColor: color["--border-3"],
+    backgroundColor: color["--text-5"],
     opacity: { default: 0, [stylex.when.ancestor(":hover")]: 1, [stylex.when.ancestor(":active")]: 1, [stylex.when.ancestor(":focus-visible")]: 1 },
     transitionProperty: "opacity",
     transitionDuration: motion["--duration-resize"],
