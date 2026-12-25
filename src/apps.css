@@ -1,5 +1,3 @@
-@view-transition { navigation: auto; types: app; }
-
 :root:active-view-transition-type(app)::view-transition-group(*) { animation: none; }
 :root:active-view-transition-type(app)::view-transition-old(*),
 :root:active-view-transition-type(app)::view-transition-new(*) { mix-blend-mode: normal; animation: app-in 0.12s ease both; }
