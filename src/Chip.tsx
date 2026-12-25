@@ -30,12 +30,12 @@ export type FieldChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "clas
   icon?: ReactElement<{ className?: string }>;
   unset?: boolean;
   hook?: string;
-  look?: "plain" | "filled" | "quiet";
+  look?: "plain" | "filled" | "quiet" | "search";
 };
 
 export function FieldChip({ icon, unset, hook, look = "plain", children, ...rest }: FieldChipProps) {
   return (
-    <button type="button" data-ui="field-chip" {...rest} {...sx(hook, floor.button, s.field, unset && s.unset, look === "filled" && s.filled, look === "quiet" && s.quiet)}>
+    <button type="button" data-ui="field-chip" {...rest} {...sx(hook, floor.button, s.field, unset && s.unset, look === "filled" && s.filled, look === "quiet" && s.quiet, look === "search" && s.search)}>
       {icon && <span {...stylex.props(s.fieldIcon)}>{icon.type === "svg" ? cloneElement(icon, { className: join(icon.props.className, cls(s.fieldGlyph)) }) : icon}</span>}
       {typeof children === "string" ? <span {...stylex.props(s.labelText)}>{children}</span> : children}
     </button>
@@ -96,6 +96,12 @@ const s = stylex.create({
     paddingLeft: 5,
     borderColor: "transparent",
     backgroundColor: { default: "transparent", ":hover": color["--btn-ghost-hover"] },
+  },
+  search: {
+    flex: "none",
+    borderColor: color["--border-tip"],
+    backgroundColor: { default: color["--bg-cmd-on"], ":hover": color["--bg-cmd-on"] },
+    color: color["--text-cmd-on"],
   },
   fieldIcon: { display: "contents", color: color["--text-3"] },
   fieldGlyph: { width: 14, height: 14 },
