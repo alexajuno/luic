@@ -24,7 +24,7 @@ export function Lists() {
         <Line name="field">
           {(["plain", "filled", "quiet"] as const).map((look) => <FieldChip key={look} look={look} icon={<StateIcon state="running" />}>In Progress</FieldChip>)}
           <FieldChip unset icon={GLYPH.tag}>Labels</FieldChip>
-          <FieldChip look="search" icon={GLYPH.label}>In a search box</FieldChip>
+          <FieldChip look="search" icon={GLYPH.tag}>In a search box</FieldChip>
         </Line>
         <Line name="due">
           <DueChip due={inDays(30)} /><DueChip due={`${inDays(30)}T20:00`} at="row" /><DueChip due={inDays(3)} /><DueChip due={inDays(-1)} /><DueChip due={inDays(-1)} closed at="prop" />
