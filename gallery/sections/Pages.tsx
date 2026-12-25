@@ -44,6 +44,7 @@ export function Pages() {
         <div {...stylex.props(s.apps)}>
           <AppSwitch at="First" onPick={() => {}} apps={[{ name: "First", href: "#apps", mark: ROUND }, { name: "Second", href: "#apps", mark: SQUARE }]} />
           <AppSwitch at="First" onPick={() => {}} apps={[{ name: "First", href: "#apps", mark: ROUND }]} />
+          <AppSwitch at="First" onPick={() => {}} more={[{ label: "Settings", icon: GLYPH.sliders, hint: "Ctrl ," }]} apps={[{ name: "First", href: "#apps", mark: ROUND }, { name: "Second", href: "#apps", mark: SQUARE }]} />
           <AppMark src={ROUND} size={32} />
           <AppMark src={SQUARE} size={32} />
         </div>

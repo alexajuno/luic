@@ -4,19 +4,22 @@ import type { SwitchApp } from "./apps";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { media } from "./media.stylex";
-import { openMenu, toggled } from "./menu";
+import { type MenuItem, openMenu, toggled } from "./menu";
 import { color, motion, radius } from "./tokens.stylex";
 
-export type AppSwitchProps = { apps: SwitchApp[]; at: string; title?: string; size?: number; onPick: (app: SwitchApp) => void; xstyle?: stylex.StyleXStyles };
+export type AppSwitchProps = { apps: SwitchApp[]; at: string; title?: string; size?: number; onPick: (app: SwitchApp) => void; more?: MenuItem[]; xstyle?: stylex.StyleXStyles };
 
-export function AppSwitch({ apps, at, title = "Switch app", size = 24, onPick, xstyle }: AppSwitchProps) {
+export function AppSwitch({ apps, at, title = "Switch app", size = 24, onPick, more = [], xstyle }: AppSwitchProps) {
   const [open, setOpen] = useState(false), here = apps.find((app) => app.name === at);
-  if (apps.length < 2) return <span {...stylex.props(s.button, dyn.around(size), s.alone, xstyle)}>{here && <AppMark src={here.mark} size={size} />}</span>;
+  if (apps.length < 2 && !more.length) return <span {...stylex.props(s.button, dyn.around(size), s.alone, xstyle)}>{here && <AppMark src={here.mark} size={size} />}</span>;
   const show = (anchor: Element) => {
     setOpen(true);
     openMenu({
       anchor, width: 208, onClose: () => setOpen(false),
-      items: () => apps.map((app, i) => ({ label: app.name, icon: <AppMark src={app.mark} />, current: app === here, num: i + 1, hint: i + 1, run: () => { if (app !== here) onPick(app); } })),
+      items: () => [
+        ...apps.map((app, i) => ({ group: 0, label: app.name, icon: <AppMark src={app.mark} />, current: app === here, num: i + 1, hint: i + 1, run: () => { if (app !== here) onPick(app); } })),
+        ...more.map((item) => ({ group: 1, ...item })),
+      ],
     });
   };
   return (
