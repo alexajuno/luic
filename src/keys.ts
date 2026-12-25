@@ -14,7 +14,7 @@ const SHOWN: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", Arr
 export const moves = (key: string) => key in SHOWN;
 
 export function pressed(e: KeyboardEvent): string | null {
-  const code = e.code === "BracketLeft" ? "[" : /^Key([A-Z])$/.exec(e.code)?.[1], key = (e.key === "Process" || e.key === "Unidentified") && code ? code : e.key;
+  const code = e.code === "BracketLeft" ? "[" : e.code === "Backquote" ? "`" : /^Key([A-Z])$/.exec(e.code)?.[1], key = (e.key === "Process" || e.key === "Unidentified") && code ? code : e.key;
   if (e.altKey || key === "Control" || key === "Meta" || key === "Shift") return null;
   const name = SHOWN[key] ?? (key.length === 1 ? key.toUpperCase() : key), shift = e.shiftKey && (key.length > 1 || /[a-z]/i.test(key));
   return [(e.ctrlKey || e.metaKey) && "Ctrl", shift && "Shift", name].filter(Boolean).join(" ");

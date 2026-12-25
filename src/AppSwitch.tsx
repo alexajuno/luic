@@ -1,15 +1,16 @@
 import * as stylex from "@stylexjs/stylex";
 import { cloneElement, useState } from "react";
+import type { SwitchApp } from "./apps";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
 import { openMenu, toggled } from "./menu";
 import { color, motion, radius } from "./tokens.stylex";
 
-export type SwitchApp = { name: string; href: string; mark: string };
 export type AppSwitchProps = { apps: SwitchApp[]; at: string; title?: string; onPick: (app: SwitchApp) => void; xstyle?: stylex.StyleXStyles };
 
 export function AppSwitch({ apps, at, title = "Switch app", onPick, xstyle }: AppSwitchProps) {
   const [open, setOpen] = useState(false), here = apps.find((app) => app.name === at);
+  if (apps.length < 2) return <span {...stylex.props(s.button, s.alone, xstyle)}>{here && <AppMark src={here.mark} size={24} />}</span>;
   const show = (anchor: Element) => {
     setOpen(true);
     openMenu({
@@ -48,6 +49,7 @@ const s = stylex.create({
     transitionProperty: "background-color",
     transitionDuration: motion["--duration-quick"],
   },
+  alone: { backgroundColor: "transparent" },
   open: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] } },
   arrow: { flex: "none", width: 10, height: 10 },
   mark: { display: "block", flex: "none" },
