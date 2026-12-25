@@ -1,7 +1,10 @@
 import * as stylex from "@stylexjs/stylex";
-import { Bar, BarCrumb, BarLink, BarMore, BarSep, BarTitle, Button, Card, GLYPH, IconButton, LabelChip, NavCount, NavItem, NavLabel, NavTitle, Page, Scroll, Side, SideRail } from "../../src";
+import { AppMark, AppSwitch, Bar, BarCrumb, BarLink, BarMore, BarSep, BarTitle, Button, Card, GLYPH, IconButton, LabelChip, NavCount, NavItem, NavLabel, NavTitle, Page, Scroll, Side, SideRail } from "../../src";
 import { color, space } from "../../src/tokens.stylex";
 import { Section } from "../frame";
+
+const drawn = (shape: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="slateblue">${shape}</svg>`)}`;
+const ROUND = drawn('<circle cx="8" cy="8" r="8"/>'), SQUARE = drawn('<rect width="16" height="16" rx="4"/>');
 
 export function Pages() {
   return (
@@ -44,6 +47,13 @@ export function Pages() {
           </Side>
         </div>
       </Section>
+      <Section title="Apps">
+        <div {...stylex.props(s.apps)}>
+          <AppSwitch at="First" apps={[{ name: "First", href: "#apps", mark: ROUND }, { name: "Second", href: "#apps", mark: SQUARE }]} />
+          <AppMark src={ROUND} size={32} />
+          <AppMark src={SQUARE} size={32} dim />
+        </div>
+      </Section>
     </>
   );
 }
@@ -51,6 +61,7 @@ export function Pages() {
 const s = stylex.create({
   cards: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: space["--space-12"], alignItems: "start" },
   stack: { display: "flex", flexDirection: "column", gap: space["--space-12"] },
+  apps: { display: "flex", alignItems: "center", gap: space["--space-24"] },
   fill: { padding: space["--space-16"], backgroundColor: color["--bg-hover"] },
   short: { display: "flex", height: 80 },
   frame: { position: "relative", display: "inline-block", verticalAlign: "top", overflow: "hidden", width: 244, height: 180, marginRight: space["--space-24"], transform: "translateZ(0)", backgroundColor: color["--bg-app"] },

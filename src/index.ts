@@ -1,4 +1,5 @@
 export { AgentMark } from "./AgentMark";
+export { type SwitchApp, type AppSwitchProps, AppSwitch, AppMark } from "./AppSwitch";
 export { AskOption, AskOther } from "./Ask";
 export { type BarButtonProps, BarButton } from "./BarButton";
 export { type BareButtonProps, BareButton } from "./BareButton";
