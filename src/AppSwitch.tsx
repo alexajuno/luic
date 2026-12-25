@@ -3,6 +3,7 @@ import { cloneElement, useState } from "react";
 import type { SwitchApp } from "./apps";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
+import { media } from "./media.stylex";
 import { openMenu, toggled } from "./menu";
 import { color, motion, radius } from "./tokens.stylex";
 
@@ -20,9 +21,9 @@ export function AppSwitch({ apps, at, title = "Switch app", onPick, xstyle }: Ap
   };
   return (
     <button type="button" data-ui="app-switch" data-tip-side="right" aria-label={`${at}, switch app`} aria-haspopup="menu" aria-expanded={open} title={title}
-      onClick={(e) => { if (!e.detail || !toggled(e.currentTarget)) show(e.currentTarget); }} {...stylex.props(floor.button, s.button, open && s.open, xstyle)}>
+      onClick={(e) => { if (!e.detail || !toggled(e.currentTarget)) show(e.currentTarget); }} {...stylex.props(floor.button, s.button, open && s.open, stylex.defaultMarker(), xstyle)}>
       {here && <AppMark src={here.mark} size={24} />}
-      {cloneElement(GLYPH.down, stylex.props(s.arrow))}
+      {cloneElement(GLYPH.down, stylex.props(s.arrow, open && s.shown))}
     </button>
   );
 }
@@ -51,6 +52,7 @@ const s = stylex.create({
   },
   alone: { backgroundColor: "transparent" },
   open: { backgroundColor: { default: color["--bg-active"], ":hover": color["--bg-active"] } },
-  arrow: { flex: "none", width: 10, height: 10 },
+  arrow: { flex: "none", width: 10, height: 10, visibility: { default: "hidden", [stylex.when.ancestor(":hover")]: "visible", [media.touch]: "visible" } },
+  shown: { visibility: "visible" },
   mark: { display: "block", flex: "none" },
 });

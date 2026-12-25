@@ -555,8 +555,9 @@ const s = stylex.create({
   list: {
     listStyle: "none",
     margin: 0,
-    paddingBlock: 0,
+    paddingTop: { default: 0, ":first-child": space["--space-4"] },
     paddingInline: space["--space-4"],
+    paddingBottom: 0,
   },
   commandList: {
     boxSizing: "border-box",
