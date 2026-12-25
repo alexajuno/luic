@@ -28,9 +28,8 @@ export const color = stylex.defineVars({
   "--diff-add": "lch(14.102% 7.717 153.557)",
   "--diff-remove": "lch(13.958% 8.596 15.613)",
   "--bg-side-hover": "var(--bg-hover)",
-  "--bridge-fill": "var(--bg-panel)",
-  "--rail-here": "transparent",
-  "--rail-here-hover": "transparent",
+  "--rail-here": "var(--bg-active)",
+  "--rail-here-hover": "var(--bg-active)",
   "--rail-here-icon": "var(--text-1)",
   "--bg-icon-hover": "var(--bg-hover)",
   "--status-item-edge": "var(--border-2)",
@@ -209,9 +208,11 @@ export const space = stylex.defineVars({
 export const motion = stylex.defineVars({
   "--ease-glide": "cubic-bezier(0.3, 0.7, 0, 1)",
   "--ease-slide": "cubic-bezier(0.33, 1, 0.68, 1)",
+  "--ease-resize": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
   "--duration-quick": "0.1s",
   "--duration-state": "0.15s",
   "--duration-move": "0.2s",
+  "--duration-resize": "0.25s",
 });
 
 export const part = stylex.defineVars({
@@ -241,7 +242,7 @@ export const part = stylex.defineVars({
   "--round-radius": "50%",
   "--reply-radius": "calc(var(--control-lg) / 2)",
   "--ask-radius": "12px",
-  "--rail-bridge": "block",
   "--rail-here-radius": "var(--radius-field)",
+  "--rail-wide-radius": "var(--radius-panel)",
   "--status-item-radius": "var(--radius-control)",
 });

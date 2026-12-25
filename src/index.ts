@@ -65,7 +65,7 @@ export { SettingCard, SettingRow, SettingInput, SettingPick } from "./Setting";
 export { shimmer, Shimmer } from "./Shimmer";
 export { type Shortcut, openCommands, tipOf, useShortcuts } from "./shortcuts";
 export { type ShowLinesButtonProps, ShowLinesButton } from "./ShowLinesButton";
-export { Side, SideRail, type NavItemProps, NavItem, NavCount, NavLabel, NavTitle } from "./Side";
+export { Side, SideRail, SideEdge, RAIL, type SideEdgeProps, type NavItemProps, NavItem, NavCount, NavLabel, NavTitle } from "./Side";
 export { type StatusTone, StatusItem, StatusName, StatusText, StatusWord } from "./StatusItem";
 export { type Store, createStore, useStore } from "./store";
 export { type StripPartProps, StripPart } from "./StripPart";
