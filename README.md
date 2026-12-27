@@ -50,7 +50,7 @@ export function App() {
 
 - **Your own styles** read the same tokens, `color["--text-2"]`, and place a part with its `xstyle` prop.
 - **Menus, toasts and the picture viewer** draw where `MenuHost`, `ToastHost` and `ViewerHost` stand, once each near the root. `installTooltips()` turns every `title` into luic's tooltip.
-- **Linear's icons**, all 347, are in `luic/linear` under Linear's own names, `import { Robot } from "luic/linear"`, and only the ones you import reach your bundle.
+- **Linear's icons**, all 347, are in `luic/linear` under Linear's own names, `import { Robot } from "luic/linear"`, and only the ones you import reach your bundle. `luic/drawn` has 29 that Linear lacks, drawn in the same weight: battery, volume and Wi-Fi levels, media keys, power and more.
 - **Links** are plain `<a>`. To send them through a router, give `LinkAs` a component that takes `href`.
 - **The theme** follows the system. `pinTheme("dark")` from `luic/theme` pins it.
 
@@ -60,4 +60,4 @@ export function App() {
 
 ## Licence
 
-MIT, save what is not luic's to license: the icons in `src/linear.tsx` are Linear's, and some of them are other companies' logos. The Inter font in `src/fonts` is under the SIL Open Font License, whose text is beside it.
+MIT, save what is not luic's to license: the icons in `src/linear.tsx` are Linear's, and some of them are other companies' logos; the battery case, bolt, speaker, bell and microphone in `src/drawn.tsx` start from Linear's. The Inter font in `src/fonts` is under the SIL Open Font License, whose text is beside it.

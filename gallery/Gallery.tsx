@@ -12,7 +12,7 @@ import { Fields } from "./sections/Fields";
 import { Lists } from "./sections/Lists";
 import { Menus } from "./sections/Menus";
 import { Pages } from "./sections/Pages";
-import { Icons, LinearIcons, Tokens } from "./sections/Tokens";
+import { DrawnIcons, Icons, LinearIcons, Tokens } from "./sections/Tokens";
 
 const MODES: { mode: Mode | null; name: string; icon: ReactNode }[] = [
   { mode: null, name: "System", icon: GLYPH.system }, { mode: "light", name: "Light", icon: GLYPH.light }, { mode: "dark", name: "Dark", icon: GLYPH.dark },
@@ -41,6 +41,7 @@ export function Gallery() {
           <Pages />
           <Icons />
           <LinearIcons />
+          <DrawnIcons />
           <Tokens />
         </main>
       </Scroll>

@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { CARET, CHEVRON, GLYPH, PRIORITIES, PrioIcon, PULL_STATES, PullIcon, StateIcon, STATES, TRIANGLE } from "../../src";
+import * as drawn from "../../src/drawn";
 import * as linear from "../../src/linear";
 import { media } from "../../src/media.stylex";
 import { color, motion, part, radius, shadow, size, space, type } from "../../src/tokens.stylex";
@@ -22,6 +23,10 @@ export function Icons() {
 
 export function LinearIcons() {
   return <Section title="Linear's icons"><Grid>{Object.entries(linear).map(([n, g]) => <Named key={n} name={n}>{g}</Named>)}</Grid></Section>;
+}
+
+export function DrawnIcons() {
+  return <Section title="Icons Linear lacks"><Grid>{Object.entries(drawn).map(([n, g]) => <Named key={n} name={n}>{g}</Named>)}</Grid></Section>;
 }
 
 export function Tokens() {
