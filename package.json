@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./tokens.stylex": "./src/tokens.stylex.ts",
     "./media.stylex": "./src/media.stylex.ts",
+    "./linear": "./src/linear.tsx",
     "./theme": "./src/theme.ts",
     "./luic.css": "./src/luic.css",
     "./apps.css": "./src/apps.css"

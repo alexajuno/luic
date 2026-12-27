@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|lch|oklch|lab|oklab|hwb|color-mix)\(/gi;
-const COLOURS_LIVE_IN = ["src/tokens.stylex.ts", "src/themes.css"];
+const COLOURS_LIVE_IN = ["src/tokens.stylex.ts", "src/themes.css", "src/linear.tsx"];
 const ALLOWED = ["react", "react-dom", "@stylexjs/stylex"];
 
 const files = (dir: string): string[] =>
