@@ -60,7 +60,7 @@ export const GLYPH = {
   parent: glyph(<path d="M4.5 2.5v6a2 2 0 0 0 2 2h6M10 8l2.5 2.5L10 13" />),
   pencil: glyph(<path d="M10.5 2.75l2.75 2.75L6 12.75H3.25V10zM9 4.25L11.75 7" />),
   pin: glyph(<path d="M9.75 2.25l4 4-1.6.55-2.65 2.65.45 3.05-1.1 1.1L2.4 7.15l1.1-1.1 3.05.45L9.2 3.85zM5.35 10.65 2.25 13.75" />),
-  plus: glyph(<path d="M8 3.5v9M3.5 8h9" />),
+  plus: <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.75 4a.75.75 0 0 0-1.5 0v3.25H4a.75.75 0 0 0 0 1.5h3.25V12a.75.75 0 0 0 1.5 0V8.75H12a.75.75 0 0 0 0-1.5H8.75z" /></svg>,
   remove: cloneElement(glyph(<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />), { width: 12, height: 12 }),
   receipt: glyph(<><path d="M3.75 2.25h8.5v11.5l-1.7-1.1-1.4 1.1L8 12.65l-1.15 1.1-1.4-1.1-1.7 1.1z" /><path d="M6 5.75h4M6 8.5h4" /></>),
   right: glyph(<path d="M6 4l4 4-4 4" />),
