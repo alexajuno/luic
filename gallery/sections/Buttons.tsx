@@ -12,7 +12,7 @@ export function Buttons() {
   return (
     <>
       <Section title="Button">
-        {(["default", "primary", "ghost"] as const).map((v) => (
+        {(["default", "soft", "primary", "ghost"] as const).map((v) => (
           <Line key={v} name={v}>
             {(["sm", "md", "lg"] as const).map((z) => <Button key={z} variant={v} size={z}>Size {z}</Button>)}
             <Button variant={v} icon={GLYPH.plus}>With icon</Button>
@@ -26,6 +26,7 @@ export function Buttons() {
         <Line name="size">{(["xs", "sm", "md"] as const).map((z) => <IconButton key={z} size={z} label={`Size ${z}`} icon={GLYPH.sliders} />)}</Line>
         <Line name="state">
           <IconButton label="Round" round icon={GLYPH.search} />
+          <IconButton label="Soft" round soft icon={GLYPH.search} />
           <IconButton label="On" on icon={GLYPH.sliders} />
           <IconButton label="Disabled" disabled icon={GLYPH.trash} />
         </Line>

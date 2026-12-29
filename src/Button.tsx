@@ -4,7 +4,7 @@ import { join } from "./sx";
 import { color, motion, radius, shadow, size, space, type } from "./tokens.stylex";
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style"> & {
-  variant?: "default" | "primary" | "ghost";
+  variant?: "default" | "soft" | "primary" | "ghost";
   size?: "sm" | "md" | "lg";
   icon?: ReactNode;
   xstyle?: stylex.StyleXStyles;
@@ -51,6 +51,7 @@ const styles = stylex.create({
     transitionDuration: motion["--duration-quick"],
   },
   default: {},
+  soft: { backgroundColor: { default: color["--btn-soft"], ":hover:not(:disabled)": color["--btn-soft-hover"] } },
   primary: {
     color: color["--btn-primary-text"],
     backgroundColor: { default: color["--btn-primary"], ":hover:not(:disabled)": color["--btn-primary-hover"] },

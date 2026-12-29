@@ -9,12 +9,13 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "sty
   size?: "xs" | "sm" | "md";
   round?: boolean;
   on?: boolean;
+  soft?: boolean;
   xstyle?: stylex.StyleXStyles;
   ref?: Ref<HTMLButtonElement>;
 };
 
-export function IconButton({ label, icon, size: sz = "md", round, on, title, className, xstyle, ...rest }: IconButtonProps) {
-  const p = stylex.props(styles.base, sizes[sz], round && styles.round, on && styles.on, xstyle);
+export function IconButton({ label, icon, size: sz = "md", round, on, soft, title, className, xstyle, ...rest }: IconButtonProps) {
+  const p = stylex.props(styles.base, sizes[sz], round && styles.round, soft && styles.soft, on && styles.on, xstyle);
   return (
     <button data-ui="icon-button" aria-label={label} title={title ?? label} {...rest} className={join(p.className, className)} style={p.style}>
       {icon}
@@ -43,6 +44,7 @@ const styles = stylex.create({
     transitionDuration: motion["--duration-quick"],
   },
   round: { borderRadius: radius["--radius-pill"] },
+  soft: { backgroundColor: { default: color["--btn-soft"], ":hover:not(:disabled)": color["--btn-soft-hover"] } },
   on: {
     color: color["--text-1"],
     backgroundColor: { default: color["--btn-ghost-on"], ":hover:not(:disabled)": color["--btn-ghost-on"] },
