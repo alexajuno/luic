@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { floor } from "./floor";
 import { sx } from "./sx";
+import { media } from "./media.stylex";
 import { color, radius, shadow, type } from "./tokens.stylex";
 
 export function PickList({ children }: { children: ReactNode }) {
@@ -83,5 +84,5 @@ const s = stylex.create({
   cut: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   hint: { fontFamily: type["--font"], fontSize: type["--font-size-xs"], fontWeight: type["--weight-regular"], color: color["--text-3"] },
   id: { flex: "none", fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], color: color["--text-3"] },
-  title: { fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], color: color["--text-1"] },
+  title: { flexShrink: { default: 1, [media.phone]: 0 }, maxWidth: { default: null, [media.phone]: "70%" }, fontFamily: type["--font"], fontSize: type["--font-size-sm"], fontWeight: type["--weight-regular"], color: color["--text-1"] },
 });
