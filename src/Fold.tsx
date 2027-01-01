@@ -1,9 +1,10 @@
 import * as stylex from "@stylexjs/stylex";
+import { media } from "./media.stylex";
 import { cloneElement, createContext, useContext, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { GLYPH } from "./icons";
 import { shimmer } from "./Shimmer";
 import { floor } from "./floor";
-import { color, motion, radius, type } from "./tokens.stylex";
+import { color, motion, radius, size, type } from "./tokens.stylex";
 
 const StepMood = createContext({ busy: false, error: false });
 
@@ -46,7 +47,7 @@ const MOVING = "@media (prefers-reduced-motion: no-preference)";
 const s = stylex.create({
   head: {
     height: "auto",
-    minHeight: 26,
+    minHeight: { default: 26, [media.phone]: 36 },
     maxWidth: "100%",
     paddingBlock: 3,
     paddingInline: 6,
@@ -66,7 +67,7 @@ const s = stylex.create({
   chevOpen: { transform: "rotate(90deg)" },
   line: {
     width: "100%",
-    height: 24,
+    height: size["--control-sm"],
     justifyContent: "flex-start",
     gap: 8,
     margin: 0,

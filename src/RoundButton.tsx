@@ -16,9 +16,9 @@ export function RoundButton({ kind, small, icon, children, ...rest }: Omit<Butto
 const fade = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 
 const s = stylex.create({
-  round: { flex: "none", width: 28, padding: 0, justifyContent: "center", borderRadius: part["--round-radius"] },
+  round: { flex: "none", width: size["--control-md"], padding: 0, justifyContent: "center", borderRadius: part["--round-radius"] },
   small: { width: size["--control-sm"], height: size["--control-sm"] },
-  glyph: { width: 14, height: 14 },
+  glyph: { width: size["--icon-sm"], height: size["--icon-sm"] },
   send: {
     position: "relative",
     backgroundColor: { default: color["--btn-soft"], ":not(:disabled):hover": color["--btn-soft-hover"], ":disabled": "transparent" },

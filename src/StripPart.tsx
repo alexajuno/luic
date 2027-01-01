@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import { media } from "./media.stylex";
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { color, motion, radius, space } from "./tokens.stylex";
 
@@ -20,10 +21,10 @@ const s = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: space["--space-6"],
-    height: 22,
+    height: { default: 22, [media.phone]: 36 },
     minWidth: 0,
     paddingBlock: 0,
-    paddingInline: space["--space-6"],
+    paddingInline: { default: space["--space-6"], [media.phone]: space["--space-10"] },
     borderWidth: 0,
     borderRadius: radius["--radius-control"],
     fontFamily: "inherit",
@@ -45,8 +46,8 @@ const s = stylex.create({
       content: "\"\"",
       position: "absolute",
       left: -5,
-      top: 5,
-      bottom: 5,
+      top: { default: 5, [media.phone]: 10 },
+      bottom: { default: 5, [media.phone]: 10 },
       width: 1,
       backgroundColor: color["--border-2"],
     },

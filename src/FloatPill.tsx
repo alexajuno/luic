@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { cloneElement, isValidElement, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from "react";
 import { cls, join } from "./sx";
-import { color, motion, radius, shadow, space, type } from "./tokens.stylex";
+import { color, motion, radius, shadow, size, space, type } from "./tokens.stylex";
 
 export type FloatPillProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style"> & { icon: ReactNode; xstyle?: stylex.StyleXStyles };
 
@@ -20,7 +20,7 @@ const s = stylex.create({
     display: "inline-flex",
     alignItems: "center",
     gap: space["--space-6"],
-    height: 28,
+    height: size["--control-md"],
     paddingBlock: 0,
     paddingInline: space["--space-10"],
     borderWidth: "0.5px",
@@ -39,5 +39,5 @@ const s = stylex.create({
     transitionProperty: "background-color, color",
     transitionDuration: motion["--duration-quick"],
   },
-  icon: { width: 14, height: 14, color: color["--text-3"] },
+  icon: { width: size["--icon-sm"], height: size["--icon-sm"], color: color["--text-3"] },
 });

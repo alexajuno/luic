@@ -1,7 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
+import { media } from "./media.stylex";
 import type { InputHTMLAttributes, Ref } from "react";
 import { floor } from "./floor";
-import { color, space, type } from "./tokens.stylex";
+import { color, size, space, type } from "./tokens.stylex";
 
 export type CommandInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "style" | "type"> & {
   xstyle?: stylex.StyleXStyles;
@@ -14,7 +15,7 @@ export function CommandInput({ ref, xstyle, ...rest }: CommandInputProps) {
 
 const s = stylex.create({
   input: {
-    height: 24,
+    height: size["--control-sm"],
     paddingTop: 0,
     paddingRight: 0,
     paddingBottom: 0,
@@ -23,9 +24,10 @@ const s = stylex.create({
     borderRadius: 0,
     backgroundColor: "transparent",
     fontFamily: type["--font"],
-    fontSize: type["--font-size-sm"],
+    fontSize: { default: type["--font-size-sm"], [media.phone]: type["--font-size-lg"] },
     fontWeight: 400,
     lineHeight: "normal",
+    textOverflow: "ellipsis",
     color: color["--text-tip"],
     "::placeholder": { color: color["--text-cmd-hint"] },
   },

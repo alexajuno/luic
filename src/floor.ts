@@ -1,12 +1,12 @@
 import * as stylex from "@stylexjs/stylex";
-import { color, motion, radius, space, type } from "./tokens.stylex";
+import { color, motion, radius, size, space, type } from "./tokens.stylex";
 
 export const floor = stylex.create({
   button: {
     display: "inline-flex",
     alignItems: "center",
     gap: space["--space-6"],
-    height: 28,
+    height: size["--control-md"],
     padding: `0 ${space["--space-10"]}`,
     borderWidth: "0.5px",
     borderStyle: "solid",
@@ -27,7 +27,7 @@ export const floor = stylex.create({
   field: {
     boxSizing: "border-box",
     width: "100%",
-    height: 32,
+    height: size["--control-lg"],
     padding: `0 ${space["--space-10"]}`,
     borderWidth: 1,
     borderStyle: "solid",

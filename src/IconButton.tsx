@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
-import { join } from "./sx";
+import { cloneElement, isValidElement, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
+import { media } from "./media.stylex";
+import { join, sx } from "./sx";
 import { color, motion, radius, size } from "./tokens.stylex";
 
 export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "children"> & {
@@ -18,7 +19,7 @@ export function IconButton({ label, icon, size: sz = "md", round, on, soft, titl
   const p = stylex.props(styles.base, sizes[sz], round && styles.round, soft && styles.soft, on && styles.on, xstyle);
   return (
     <button data-ui="icon-button" aria-label={label} title={title ?? label} {...rest} className={join(p.className, className)} style={p.style}>
-      {icon}
+      {isValidElement<{ className?: string }>(icon) && icon.type === "svg" ? cloneElement(icon, sx(icon.props.className, styles.glyph, sz === "xs" && styles.glyphXs)) : icon}
     </button>
   );
 }
@@ -43,6 +44,8 @@ const styles = stylex.create({
     transitionProperty: "background-color, color",
     transitionDuration: motion["--duration-quick"],
   },
+  glyph: { width: { default: null, [media.phone]: size["--icon-sm"] }, height: { default: null, [media.phone]: size["--icon-sm"] } },
+  glyphXs: { width: { default: null, [media.phone]: 16 }, height: { default: null, [media.phone]: 16 } },
   round: { borderRadius: radius["--radius-pill"] },
   soft: { backgroundColor: { default: color["--btn-soft"], ":hover:not(:disabled)": color["--btn-soft-hover"] } },
   on: {

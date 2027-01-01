@@ -3,8 +3,9 @@ import { cloneElement, type ButtonHTMLAttributes, type HTMLAttributes, type Reac
 import { period, periodLabel } from "./dates";
 import { floor } from "./floor";
 import { GLYPH } from "./icons";
+import { media } from "./media.stylex";
 import { cls, join, sx } from "./sx";
-import { color, part, radius, shadow, space, type } from "./tokens.stylex";
+import { color, part, radius, shadow, size, space, type } from "./tokens.stylex";
 
 export type Hue = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -62,7 +63,7 @@ export function DueChip({ due, closed, at = "chips" }: { due: string; closed?: b
 
 const s = stylex.create({
   field: {
-    height: 24,
+    height: size["--control-sm"],
     gap: space["--space-4"],
     maxWidth: 260,
     paddingTop: 0,
@@ -91,6 +92,7 @@ const s = stylex.create({
   },
   quiet: {
     flex: "none",
+    height: { default: size["--control-sm"], [media.phone]: size["--control-md"] },
     marginLeft: -5,
     paddingRight: 5,
     paddingLeft: 5,
