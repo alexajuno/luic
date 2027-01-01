@@ -7,15 +7,16 @@ export type RingButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "sty
   label: string;
   icon: ReactElement<{ className?: string }>;
   text?: string;
+  joined?: "start" | "end";
   xstyle?: stylex.StyleXStyles;
   ref?: Ref<HTMLButtonElement>;
 };
 
-export function RingButton({ label, icon, text, title, className, xstyle, ...rest }: RingButtonProps) {
-  const p = stylex.props(s.base, text !== undefined && s.pill, xstyle);
+export function RingButton({ label, icon, text, joined, title, className, xstyle, ...rest }: RingButtonProps) {
+  const p = stylex.props(s.base, text !== undefined && s.pill, joined && s[joined], xstyle);
   return (
     <button data-ui="ring-button" aria-label={label} title={title ?? label} {...rest} className={join(p.className, className)} style={p.style}>
-      {cloneElement(icon, sx(icon.props.className, s.icon))}
+      {cloneElement(icon, { className: sx(icon.props.className, s.icon).className })}
       {text}
     </button>
   );
@@ -55,5 +56,7 @@ const s = stylex.create({
     paddingInlineEnd: space["--space-10"],
     color: { default: color["--text-3"], ":hover:not(:disabled)": color["--text-2"] },
   },
+  start: { borderStartEndRadius: radius["--radius-field"], borderEndEndRadius: radius["--radius-field"] },
+  end: { borderStartStartRadius: radius["--radius-field"], borderEndStartRadius: radius["--radius-field"] },
   icon: { width: size["--icon-sm"], height: size["--icon-sm"], flex: "none" },
 });

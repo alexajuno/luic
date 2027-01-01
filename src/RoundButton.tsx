@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { cloneElement, type ButtonHTMLAttributes, type ReactElement } from "react";
 import { floor } from "./floor";
+import { media } from "./media.stylex";
 import { sx } from "./sx";
 import { color, part, size } from "./tokens.stylex";
 
@@ -21,12 +22,12 @@ const s = stylex.create({
   glyph: { width: size["--icon-sm"], height: size["--icon-sm"] },
   send: {
     position: "relative",
-    backgroundColor: { default: color["--btn-soft"], ":not(:disabled):hover": color["--btn-soft-hover"], ":disabled": "transparent" },
-    color: { default: color["--text-3"], ":not(:disabled):hover": color["--text-1"] },
+    backgroundColor: { default: color["--btn-soft"], [media.phone]: color["--text-1"], ":not(:disabled):hover": { default: color["--btn-soft-hover"], [media.phone]: color["--text-1"] }, ":disabled": { default: "transparent", [media.phone]: color["--btn-soft"] } },
+    color: { default: color["--text-3"], [media.phone]: color["--bg-panel"], ":not(:disabled):hover": { default: color["--text-1"], [media.phone]: color["--bg-panel"] }, ":disabled": { default: color["--text-3"], [media.phone]: color["--text-3"] } },
   },
   stop: {
-    backgroundColor: color["--btn-hover"],
-    color: color["--text-1"],
+    backgroundColor: { default: color["--btn-hover"], [media.phone]: color["--text-1"] },
+    color: { default: color["--text-1"], [media.phone]: color["--bg-panel"] },
     animationName: fade,
     animationDuration: "0.15s",
     animationTimingFunction: "ease",
