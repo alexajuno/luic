@@ -75,7 +75,7 @@ const s = stylex.create({
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   inline: { width: "auto", marginTop: 0, marginInline: 0, marginBottom: 0 },
-  line: { display: "flex", alignItems: "center", gap: 8, minHeight: 56, paddingBlock: 0 },
+  line: { display: "flex", alignItems: "center", gap: 8, minHeight: 56, paddingTop: 0, paddingBottom: 0 },
   text: { position: "relative", paddingInline: { default: null, [media.phone]: 9 } },
   textLine: { flex: 1, minWidth: 0, paddingInline: 4 },
   footLine: { display: "contents" },
